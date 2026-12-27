@@ -423,7 +423,7 @@ button.completado{width:calc(100% - 16px);text-align:left;color:#fff}
     <button data-scr="temporizadores"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a8 8 0 110-16 8 8 0 010 16zm1-15h-2v7l5 3 1-2-4-2V7zM9 2h6v2H9z"/></svg>Tempor.</button>
   </div>
   <button class="btn-sonido" id="btn-sonido" title="Sonido" aria-label="Sonido">🔊</button>
-  <div class="marca">Panel familiar v6</div>
+  <div class="marca">Panel familiar v7</div>
 </nav>
 
 <div class="velo" id="velo">
@@ -467,7 +467,7 @@ function estadoInicial(){
     hechos:{}, monedas:{rafa:0,alba:0,lucia:0}, ganadasSemana:{},
     rafa:[{t:'Miércoles 14:40 · Recoger a Alba y Lucía en el colegio',d:0},
           {t:'Miércoles · Mochila de natación para El Perú',d:0},
-          {t:'Jueves · Mochila de natación y bolsa de Stitch',d:0}],
+          {t:'Jueves · Mochila de natación y bolsa de Stitch',d:0},{t:'Cierre de cocina',d:0,hogar:1},{t:'Repaso general salón',d:0,hogar:1},{t:'Ordenar zona 15 min (jueves)',d:0,hogar:1},{t:'Limpieza completa baño (4 ene)',d:0,hogar:1},{t:'Revisar ropa sucia/lavadora',d:0,hogar:1},{t:'Poner lavadora y tender',d:0,hogar:1},{t:'Revisar sacos de ropa',d:0,hogar:1}],
     listas:{'Compras':[],'Usar pronto':[],'Números útiles':[],
       'MALETA':[{t:'Cargadores',d:0},{t:'Cinturón',d:0},{t:'Afeitadora',d:0},{t:'Pijama',d:0},{t:'Zapatos de vestir',d:0},{t:'Llaves',d:0}]},
     comidas:{}, eventos:{}, premios:[], sonido:1
@@ -484,6 +484,7 @@ function cargar(){
   if(typeof estado.ocultarMaleta==='undefined') estado.ocultarMaleta=0;
   if(typeof estado.sonido==='undefined') estado.sonido=1;
   if(!estado.llavesMaleta){ estado.llavesMaleta=1; var hay=0,i; var m=estado.listas['MALETA']||[]; for(i=0;i<m.length;i++){ if(m[i].t==='Llaves') hay=1; } if(!hay) m.push({t:'Llaves',d:0}); estado.listas['MALETA']=m; }
+  if(!estado.hogarRafaV7){ estado.hogarRafaV7=1; if(!estado.rafa) estado.rafa=[]; var hogar=['Cierre de cocina', 'Repaso general salón', 'Ordenar zona 15 min (jueves)', 'Limpieza completa baño (4 ene)', 'Revisar ropa sucia/lavadora', 'Poner lavadora y tender', 'Revisar sacos de ropa'],hi,hj,hayH; for(hi=0;hi<hogar.length;hi++){ hayH=0; for(hj=0;hj<estado.rafa.length;hj++){ if(estado.rafa[hj].t===hogar[hi]){ hayH=1; estado.rafa[hj].hogar=1; } } if(!hayH) estado.rafa.push({t:hogar[hi],d:0,hogar:1}); } }
 }
 function guardar(){
   try{ window.localStorage.setItem('panel-familiar-v1',JSON.stringify(estado)); }catch(e){}
@@ -641,7 +642,7 @@ function tarjetaPersona(p){
       var it=estado.rafa[i];
       cuerpo+='<div style="display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center">'
         +'<button class="paso'+(it.d?' hecho':'')+'" data-accion="toggle-rafa" data-i="'+i+'">'
-        +'<span class="txt">'+esc(it.t)+'</span><span class="circulo">'+(it.d?'✓':'')+'</span></button>'
+        +(it.hogar?'<span class="moneda">1</span>':'')+'<span class="txt">'+esc(it.t)+'</span><span class="circulo">'+(it.d?'✓':'')+'</span></button>'
         +'<button class="borrar" data-accion="del-rafa" data-i="'+i+'">×</button></div>';
     }
     cuerpo+='</div>';
@@ -1093,7 +1094,8 @@ document.body.onclick=function(e){
     aviso('¡+1 moneda para '+(p==='alba'?'Alba':'Lucía')+'!');
   }else if(accion==='toggle-rafa'){
     estado.rafa[i].d=estado.rafa[i].d?0:1;
-    if(estado.rafa[i].d) sonidoDing();
+    if(estado.rafa[i].hogar) sumarMoneda('rafa',estado.rafa[i].d?1:-1);
+    if(estado.rafa[i].d){ sonidoDing(); confeti(); if(estado.rafa[i].hogar) aviso('¡+1 moneda para Rafa!'); }
   }else if(accion==='del-rafa'){
     estado.rafa.splice(i,1);
   }else if(accion==='add-rafa'){
