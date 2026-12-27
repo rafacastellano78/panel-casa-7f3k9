@@ -423,7 +423,7 @@ button.completado{width:calc(100% - 16px);text-align:left;color:#fff}
     <button data-scr="temporizadores"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a8 8 0 110-16 8 8 0 010 16zm1-15h-2v7l5 3 1-2-4-2V7zM9 2h6v2H9z"/></svg>Tempor.</button>
   </div>
   <button class="btn-sonido" id="btn-sonido" title="Sonido" aria-label="Sonido">🔊</button>
-  <div class="marca">Panel familiar v5</div>
+  <div class="marca">Panel familiar v6</div>
 </nav>
 
 <div class="velo" id="velo">
@@ -469,7 +469,7 @@ function estadoInicial(){
           {t:'Miércoles · Mochila de natación para El Perú',d:0},
           {t:'Jueves · Mochila de natación y bolsa de Stitch',d:0}],
     listas:{'Compras':[],'Usar pronto':[],'Números útiles':[],
-      'MALETA':[{t:'Cargadores',d:0},{t:'Cinturón',d:0},{t:'Afeitadora',d:0},{t:'Pijama',d:0},{t:'Zapatos de vestir',d:0}]},
+      'MALETA':[{t:'Cargadores',d:0},{t:'Cinturón',d:0},{t:'Afeitadora',d:0},{t:'Pijama',d:0},{t:'Zapatos de vestir',d:0},{t:'Llaves',d:0}]},
     comidas:{}, eventos:{}, premios:[], sonido:1
   };
 }
@@ -483,6 +483,7 @@ function cargar(){
   if(!estado.ganadasSemana) estado.ganadasSemana={};
   if(typeof estado.ocultarMaleta==='undefined') estado.ocultarMaleta=0;
   if(typeof estado.sonido==='undefined') estado.sonido=1;
+  if(!estado.llavesMaleta){ estado.llavesMaleta=1; var hay=0,i; var m=estado.listas['MALETA']||[]; for(i=0;i<m.length;i++){ if(m[i].t==='Llaves') hay=1; } if(!hay) m.push({t:'Llaves',d:0}); estado.listas['MALETA']=m; }
 }
 function guardar(){
   try{ window.localStorage.setItem('panel-familiar-v1',JSON.stringify(estado)); }catch(e){}
