@@ -250,6 +250,35 @@ h1,h2,h3{margin:0}
   .mini-cal td{font-size:12px;padding:1px 0}
   .marca{display:block;font-size:13px}
 }
+/* v4: acordeón derecha, clima, confeti, completado, maleta */
+.acordeon{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-flex:1;flex:1;min-height:0}
+.acordeon .panel{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-flex:none;flex:none}
+.acordeon .panel.expandido{-webkit-flex:1;flex:1;min-height:0}
+.panel-cab{width:100%;text-align:left;font-size:16px;font-weight:700;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:2px 0;min-height:34px}
+.panel-cab span{-webkit-flex:1;flex:1}
+.panel-cab small{font-size:13px;opacity:.75;font-weight:400;margin-right:8px;white-space:nowrap}
+.panel-cab .chev{opacity:.7;font-size:14px}
+.panel-cuerpo{display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
+.panel.expandido .panel-cuerpo{display:block;-webkit-flex:1;flex:1}
+.clima-actual{font-size:30px;font-weight:800;margin:4px 0 2px}
+.clima-desc{font-size:14px;opacity:.85;margin-bottom:6px}
+.clima-titulo{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;opacity:.7;margin:8px 0 3px}
+.clima-fila{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;font-size:14px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.clima-fila .cuando{width:52px;-webkit-flex:none;flex:none;opacity:.85}
+.clima-fila .que{-webkit-flex:1;flex:1;opacity:.9}
+.clima-fila .temp{font-weight:700;white-space:nowrap}
+.confeti{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:80;overflow:hidden}
+.confeti span{position:absolute;font-weight:800;opacity:1;-webkit-transition:all .95s ease-out;transition:all .95s ease-out}
+.todo-listo{text-align:center;font-size:20px;font-weight:800;background:rgba(0,0,0,.3);border-radius:12px;padding:10px 8px;margin:6px 0}
+button.completado{width:calc(100% - 16px);text-align:left;color:#fff}
+.completado .chev{margin-left:8px;opacity:.8}
+.hechos-lista{margin:0 8px 6px;background:rgba(0,0,0,.22);border-radius:12px;padding:2px 10px;max-height:38%;overflow-y:auto;-webkit-overflow-scrolling:touch;-webkit-flex:none;flex:none}
+.hechos-lista .paso{font-size:14px;min-height:32px}
+.hechos-vacio{font-size:13px;opacity:.8;padding:7px 2px}
+.maleta-acciones{display:-webkit-flex;display:flex;margin:4px 8px 7px;-webkit-flex:none;flex:none}
+.maleta-acciones button{-webkit-flex:1;flex:1;background:#2a4159;border-radius:10px;font-size:13px;font-weight:700;padding:7px 4px;margin:0 3px;min-height:36px}
+.maleta-acciones button:disabled{opacity:.35}
+
 </style>
 </head>
 <body>
@@ -263,21 +292,27 @@ h1,h2,h3{margin:0}
         <div class="hora-grande" id="reloj-hora">--:--</div>
         <div class="fecha"><b id="reloj-dia">—</b><span id="reloj-fecha">—</span></div>
       </div>
-      <div class="panel">
-        <h3><span id="mini-cal-mes">—</span></h3>
-        <table class="mini-cal" id="mini-cal"></table>
+      <div class="acordeon" id="acordeon">
+      <div class="panel" id="panel-clima">
+        <button class="panel-cab" data-accion="rail" data-seccion="clima"><span>Clima</span><small id="clima-resumen">Casar de Cáceres</small><span class="chev">▸</span></button>
+        <div class="panel-cuerpo" id="clima-cuerpo"><p>Cargando clima…</p></div>
       </div>
-      <div class="panel">
-        <h3><span>Hoy</span><small id="hoy-fecha"></small></h3>
-        <p id="hoy-contenido">Nada más</p>
+      <div class="panel" id="panel-calendario">
+        <button class="panel-cab" data-accion="rail" data-seccion="calendario"><span id="mini-cal-mes">—</span><span class="chev">▸</span></button>
+        <div class="panel-cuerpo"><table class="mini-cal" id="mini-cal"></table></div>
       </div>
-      <div class="panel">
-        <h3><span>Comidas</span></h3>
-        <p id="hoy-comidas">Nada planeado hoy</p>
+      <div class="panel" id="panel-hoy">
+        <button class="panel-cab" data-accion="rail" data-seccion="hoy"><span>Hoy</span><small id="hoy-fecha"></small><span class="chev">▸</span></button>
+        <div class="panel-cuerpo"><p id="hoy-contenido">Nada más</p></div>
       </div>
-      <div class="panel">
-        <h3><span>Compras</span></h3>
-        <p id="hoy-compras">Nada en la lista</p>
+      <div class="panel" id="panel-comidas">
+        <button class="panel-cab" data-accion="rail" data-seccion="comidas"><span>Comidas</span><span class="chev">▸</span></button>
+        <div class="panel-cuerpo"><p id="hoy-comidas">Nada planeado hoy</p></div>
+      </div>
+      <div class="panel" id="panel-compras">
+        <button class="panel-cab" data-accion="rail" data-seccion="compras"><span>Compras</span><span class="chev">▸</span></button>
+        <div class="panel-cuerpo"><p id="hoy-compras">Nada en la lista</p></div>
+      </div>
       </div>
     </div>
   </div>
@@ -385,7 +420,7 @@ h1,h2,h3{margin:0}
     <button data-scr="premios"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a6 6 0 110-12 6 6 0 010 12zm-4 1l-2 6 6-3 6 3-2-6a8 8 0 01-8 0z"/></svg>Premios</button>
     <button data-scr="temporizadores"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a8 8 0 110-16 8 8 0 010 16zm1-15h-2v7l5 3 1-2-4-2V7zM9 2h6v2H9z"/></svg>Tempor.</button>
   </div>
-  <div class="marca">Panel familiar v3</div>
+  <div class="marca">Panel familiar v4</div>
 </nav>
 
 <div class="velo" id="velo">
@@ -400,6 +435,7 @@ h1,h2,h3{margin:0}
   </div>
 </div>
 <div class="aviso" id="aviso"></div>
+<div class="confeti" id="confeti"></div>
 
 <script>
 /* Panel familiar — ES5 para iPad mini 2 / iOS 12. Estado en localStorage. */
@@ -442,6 +478,7 @@ function cargar(){
   if(!estado || !estado.listas){ estado=estadoInicial(); }
   if(!estado.monedas) estado.monedas={rafa:0,alba:0,lucia:0};
   if(!estado.ganadasSemana) estado.ganadasSemana={};
+  if(typeof estado.ocultarMaleta==='undefined') estado.ocultarMaleta=0;
 }
 function guardar(){
   try{ window.localStorage.setItem('panel-familiar-v1',JSON.stringify(estado)); }catch(e){}
@@ -493,7 +530,33 @@ function sumarMoneda(persona,delta){
   var k=claveSemana(ahoraMadrid())+'|'+persona;
   estado.ganadasSemana[k]=Math.max(0,(estado.ganadasSemana[k]||0)+delta);
 }
+/* ---------- Confeti / estrellas ---------- */
+function confeti(){
+  var caja=document.getElementById('confeti'); if(!caja) return;
+  var colores=['#f5b921','#c94f7c','#f0441e','#35907f','#8ec9e8','#ffffff'];
+  var i;
+  for(i=0;i<26;i++){
+    var el=document.createElement('span');
+    el.innerHTML=(i%3===0?'●':'★');
+    el.style.color=colores[i%colores.length];
+    el.style.fontSize=(14+Math.floor(Math.random()*18))+'px';
+    el.style.left=(18+Math.random()*64)+'%';
+    el.style.top=(22+Math.random()*28)+'%';
+    caja.appendChild(el);
+    (function(nodo){
+      setTimeout(function(){
+        var dx=Math.floor(Math.random()*340-170), dy=Math.floor(Math.random()*260-60);
+        nodo.style.webkitTransform='translate('+dx+'px,'+dy+'px) rotate('+(Math.floor(Math.random()*360))+'deg)';
+        nodo.style.transform='translate('+dx+'px,'+dy+'px) rotate('+(Math.floor(Math.random()*360))+'deg)';
+        nodo.style.opacity='0';
+      },20);
+      setTimeout(function(){ if(nodo.parentNode) nodo.parentNode.removeChild(nodo); },1050);
+    })(el);
+  }
+}
 /* ---------- Inicio ---------- */
+var railAbierto='calendario';
+var completadoAbierto={alba:0,lucia:0};
 function rutinaDeHoy(){
   var d=ahoraMadrid(); return RUTINAS[d.getDay()]||null;
 }
@@ -537,39 +600,82 @@ function tarjetaPersona(p){
           +'<span class="circulo">🔒</span></div>';
       }
     }
-    if(activa && completados===total) cuerpo+='<div class="vacio">¡Rutina terminada!</div>';
+    if(activa && completados===total && total>0) cuerpo='<div class="lista-pasos"><div class="todo-listo">★ Todo listo por hoy ★</div></div>';
     cuerpo+='</div>';
     if(!activa){ total=0; completados=0; }
   }
   var pct=total?Math.round(completados*100/total):0;
-  html+='<div class="progreso"><div style="width:'+pct+'%"></div></div>'+cuerpo
-    +'<div class="completado"><span>Completado</span><b>'+completados+'</b></div></div>';
+  html+='<div class="progreso"><div style="width:'+pct+'%"></div></div>'+cuerpo;
+  if(p.id==='rafa'){
+    html+='<div class="completado"><span>Completado</span><b>'+completados+'</b></div>';
+  }else{
+    var abierto=!!completadoAbierto[p.id];
+    html+='<button class="completado" data-accion="completado" data-p="'+p.id+'"><span>Completado</span><b>'+completados+'</b><span class="chev">'+(abierto?'▾':'▸')+'</span></button>';
+    if(abierto){
+      html+='<div class="hechos-lista">';
+      var rutH=rutinaDeHoy(), hayHechos=0, j;
+      if(rutH){
+        for(j=0;j<rutH.pasos.length;j++){
+          if(estado.hechos[clave+'|'+p.id+'|'+j]){
+            hayHechos++;
+            html+='<button class="paso hecho" data-accion="paso" data-p="'+p.id+'" data-i="'+j+'">'
+              +'<span class="moneda">1</span><span class="txt">'+esc(rutH.pasos[j])+'</span>'
+              +'<span class="circulo">✓</span></button>';
+          }
+        }
+      }
+      if(!hayHechos) html+='<div class="hechos-vacio">'+(rutH?'Aún no hay pasos hechos hoy.':'La rutina se abre el miércoles.')+'</div>';
+      html+='</div>';
+    }
+  }
+  html+='</div>';
   return html;
 }
 function tarjetaMaleta(){
-  var items=estado.listas['MALETA']||[], quedan=0, i;
-  for(i=0;i<items.length;i++){ if(!items[i].d) quedan++; }
+  var items=estado.listas['MALETA']||[], quedan=0, marcados=0, visibles=0, i;
+  for(i=0;i<items.length;i++){ if(items[i].d) marcados++; else quedan++; }
   var html='<div class="tarjeta maleta"><div class="tarjeta-cab"><h2>MALETA</h2>'
-    +'<span class="por-hacer">'+quedan+' por hacer</span>'
+    +'<span class="por-hacer">'+quedan+' por hacer · '+marcados+' marcados</span>'
     +'<button class="mas" data-accion="add-lista" data-lista="MALETA">+</button></div>'
     +'<div class="lista-pasos">';
   if(!items.length) html+='<div class="vacio">Maleta vacía<small>Toca + para meter cosas.</small></div>';
   for(i=0;i<items.length;i++){
+    if(estado.ocultarMaleta && items[i].d) continue;
+    visibles++;
     html+='<div style="display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center">'
       +'<button class="paso'+(items[i].d?' hecho':'')+'" data-accion="toggle-lista" data-lista="MALETA" data-i="'+i+'">'
       +'<span class="txt">'+esc(items[i].t)+'</span><span class="circulo">'+(items[i].d?'✓':'')+'</span></button>'
       +'<button class="borrar" data-accion="del-lista" data-lista="MALETA" data-i="'+i+'">×</button></div>';
   }
-  html+='</div></div>';
+  if(items.length && !visibles) html+='<div class="vacio">Todo marcado ★<small>Las marcadas están ocultas.</small></div>';
+  html+='</div><div class="maleta-acciones">'
+    +'<button data-accion="maleta-ocultar">'+(estado.ocultarMaleta?'Mostrar marcadas':'Ocultar marcadas')+'</button>'
+    +'<button data-accion="maleta-borrar-marcados"'+(marcados?'':' disabled')+'>Borrar marcados ('+marcados+')</button>'
+    +'</div></div>';
   return html;
 }
 function pintarInicio(){
-  document.getElementById('zona-tarjetas').innerHTML=
+  var zona=document.getElementById('zona-tarjetas');
+  var antes=zona.getElementsByClassName('lista-pasos'), scrolls=[], i;
+  for(i=0;i<antes.length;i++) scrolls.push(antes[i].scrollTop);
+  zona.innerHTML=
     tarjetaPersona(PERSONAS[0])+tarjetaPersona(PERSONAS[1])
     +tarjetaPersona(PERSONAS[2])+tarjetaMaleta();
+  var despues=zona.getElementsByClassName('lista-pasos');
+  for(i=0;i<despues.length && i<scrolls.length;i++) despues[i].scrollTop=scrolls[i];
   pintarRail();
 }
 function pintarRail(){
+  var secciones=['clima','calendario','hoy','comidas','compras'], s;
+  for(s=0;s<secciones.length;s++){
+    var panel=document.getElementById('panel-'+secciones[s]);
+    if(panel){
+      var abierto=(railAbierto===secciones[s]);
+      panel.className='panel'+(abierto?' expandido':'');
+      var chev=panel.getElementsByClassName('chev')[0];
+      if(chev) chev.innerHTML=abierto?'▾':'▸';
+    }
+  }
   var hoy=ahoraMadrid(), clave=claveFecha(hoy);
   document.getElementById('mini-cal-mes').innerHTML=MESES[hoy.getMonth()];
   document.getElementById('mini-cal').innerHTML=rejillaMes(hoy.getFullYear(),hoy.getMonth(),true);
@@ -588,6 +694,68 @@ function pintarRail(){
   var compras=estado.listas['Compras']||[], pend=[];
   for(i=0;i<compras.length;i++){ if(!compras[i].d) pend.push(esc(compras[i].t)); }
   document.getElementById('hoy-compras').innerHTML=pend.length?pend.join(' · '):'Nada en la lista';
+}
+/* ---------- Clima Open-Meteo (Casar de Cáceres) ---------- */
+function descClima(codigo){
+  if(codigo===0) return 'Despejado';
+  if(codigo===1||codigo===2) return 'Poco nuboso';
+  if(codigo===3) return 'Nublado';
+  if(codigo===45||codigo===48) return 'Niebla';
+  if(codigo>=51&&codigo<=57) return 'Llovizna';
+  if(codigo>=61&&codigo<=67) return 'Lluvia';
+  if(codigo>=71&&codigo<=77) return 'Nieve';
+  if(codigo>=80&&codigo<=82) return 'Chubascos';
+  if(codigo===85||codigo===86) return 'Chubascos de nieve';
+  if(codigo>=95) return 'Tormenta';
+  return '—';
+}
+function pintarClimaError(){
+  document.getElementById('clima-resumen').innerHTML='Casar de Cáceres';
+  document.getElementById('clima-cuerpo').innerHTML=
+    '<p>Sin datos de clima ahora.</p><p><button class="pastilla" data-accion="clima-reintentar">Reintentar</button></p>';
+}
+function cargarClima(){
+  var url='https://api.open-meteo.com/v1/forecast?latitude=39.57&longitude=-6.42'
+    +'&current=temperature_2m,weather_code'
+    +'&hourly=temperature_2m,weather_code,precipitation_probability'
+    +'&daily=weather_code,temperature_2m_max,temperature_2m_min'
+    +'&timezone=Europe%2FMadrid&forecast_days=5';
+  var xhr;
+  try{ xhr=new XMLHttpRequest(); }catch(e){ pintarClimaError(); return; }
+  xhr.open('GET',url,true);
+  xhr.onreadystatechange=function(){
+    if(xhr.readyState!==4) return;
+    if(xhr.status!==200){ pintarClimaError(); return; }
+    var d;
+    try{ d=JSON.parse(xhr.responseText); }catch(e){ pintarClimaError(); return; }
+    if(!d.current||!d.hourly||!d.daily){ pintarClimaError(); return; }
+    var temp=Math.round(d.current.temperature_2m);
+    document.getElementById('clima-resumen').innerHTML=temp+'° · '+descClima(d.current.weather_code);
+    var html='<div class="clima-actual">'+temp+'°</div>'
+      +'<div class="clima-desc">'+descClima(d.current.weather_code)+' · Casar de Cáceres</div>'
+      +'<div class="clima-titulo">Próximas horas</div>';
+    var ahoraTxt=d.current.time.substring(0,13), idx=0, i, mostradas=0;
+    for(i=0;i<d.hourly.time.length;i++){
+      if(d.hourly.time[i].substring(0,13)>=ahoraTxt){ idx=i; break; }
+    }
+    for(i=idx;i<d.hourly.time.length && mostradas<6;i+=2,mostradas++){
+      var prob=d.hourly.precipitation_probability?d.hourly.precipitation_probability[i]:null;
+      html+='<div class="clima-fila"><span class="cuando">'+d.hourly.time[i].substring(11,16)+'</span>'
+        +'<span class="que">'+descClima(d.hourly.weather_code[i])+(prob!==null&&prob!==undefined?' · lluvia '+prob+'%':'')+'</span>'
+        +'<span class="temp">'+Math.round(d.hourly.temperature_2m[i])+'°</span></div>';
+    }
+    html+='<div class="clima-titulo">Próximos días</div>';
+    for(i=0;i<d.daily.time.length;i++){
+      var partes=d.daily.time[i].split('-');
+      var fecha=new Date(+partes[0],+partes[1]-1,+partes[2]);
+      html+='<div class="clima-fila"><span class="cuando">'+(i===0?'Hoy':DIAS_C[fecha.getDay()])+'</span>'
+        +'<span class="que">'+descClima(d.daily.weather_code[i])+'</span>'
+        +'<span class="temp">'+Math.round(d.daily.temperature_2m_min[i])+'° / '+Math.round(d.daily.temperature_2m_max[i])+'°</span></div>';
+    }
+    document.getElementById('clima-cuerpo').innerHTML=html;
+  };
+  xhr.onerror=function(){ pintarClimaError(); };
+  try{ xhr.send(); }catch(e){ pintarClimaError(); }
 }
 function rejillaMes(anio,mes,mini){
   var primero=new Date(anio,mes,1);
@@ -848,7 +1016,7 @@ document.body.onclick=function(e){
   if(accion==='paso'){
     var k=claveHoy+'|'+p+'|'+i;
     if(estado.hechos[k]){ delete estado.hechos[k]; sumarMoneda(p,-1); }
-    else{ estado.hechos[k]=1; sumarMoneda(p,1); aviso('¡+1 moneda para '+(p==='alba'?'Alba':'Lucía')+'!'); }
+    else{ estado.hechos[k]=1; sumarMoneda(p,1); confeti(); aviso('¡+1 moneda para '+(p==='alba'?'Alba':'Lucía')+'!'); }
   }else if(accion==='casa'){
     sumarMoneda(p,1);
     aviso('¡+1 moneda para '+(p==='alba'?'Alba':'Lucía')+'!');
@@ -859,8 +1027,28 @@ document.body.onclick=function(e){
   }else if(accion==='add-rafa'){
     pedir('Añadir para Rafa','',false,function(t){ if(t){ estado.rafa.push({t:t,d:0}); guardar(); pintarTodo(); } });
     return;
+  }else if(accion==='rail'){
+    var seccion=b.getAttribute('data-seccion');
+    railAbierto=(railAbierto===seccion?'':seccion);
+    pintarRail(); return;
+  }else if(accion==='clima-reintentar'){
+    cargarClima(); return;
+  }else if(accion==='completado'){
+    completadoAbierto[p]=completadoAbierto[p]?0:1;
+    pintarInicio(); return;
+  }else if(accion==='maleta-ocultar'){
+    estado.ocultarMaleta=estado.ocultarMaleta?0:1;
+    guardar(); pintarInicio(); return;
+  }else if(accion==='maleta-borrar-marcados'){
+    var quedanItems=[], q;
+    for(q=0;q<estado.listas['MALETA'].length;q++){
+      if(!estado.listas['MALETA'][q].d) quedanItems.push(estado.listas['MALETA'][q]);
+    }
+    estado.listas['MALETA']=quedanItems;
+    guardar(); pintarTodo(); aviso('Marcados borrados de la maleta'); return;
   }else if(accion==='toggle-lista'){
     estado.listas[lista][i].d=estado.listas[lista][i].d?0:1;
+    if(lista==='MALETA' && estado.listas[lista][i].d) confeti();
   }else if(accion==='del-lista'){
     estado.listas[lista].splice(i,1);
   }else if(accion==='add-lista'){
@@ -1009,6 +1197,8 @@ ultimoDia=claveFecha(hoyInicio);
 pintarTodo();
 pintarTemporizadores();
 pintarReloj();
+cargarClima();
+setInterval(cargarClima,1800000);
 setInterval(pintarReloj,1000);
 </script>
 </body>
