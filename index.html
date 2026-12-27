@@ -423,7 +423,7 @@ button.completado{width:calc(100% - 16px);text-align:left;color:#fff}
     <button data-scr="temporizadores"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a8 8 0 110-16 8 8 0 010 16zm1-15h-2v7l5 3 1-2-4-2V7zM9 2h6v2H9z"/></svg>Tempor.</button>
   </div>
   <button class="btn-sonido" id="btn-sonido" title="Sonido" aria-label="Sonido">🔊</button>
-  <div class="marca">Panel familiar v7</div>
+  <div class="marca">Panel familiar v8</div>
 </nav>
 
 <div class="velo" id="velo">
@@ -467,10 +467,10 @@ function estadoInicial(){
     hechos:{}, monedas:{rafa:0,alba:0,lucia:0}, ganadasSemana:{},
     rafa:[{t:'Miércoles 14:40 · Recoger a Alba y Lucía en el colegio',d:0},
           {t:'Miércoles · Mochila de natación para El Perú',d:0},
-          {t:'Jueves · Mochila de natación y bolsa de Stitch',d:0},{t:'Cierre de cocina',d:0,hogar:1},{t:'Repaso general salón',d:0,hogar:1},{t:'Ordenar zona 15 min (jueves)',d:0,hogar:1},{t:'Limpieza completa baño (4 ene)',d:0,hogar:1},{t:'Revisar ropa sucia/lavadora',d:0,hogar:1},{t:'Poner lavadora y tender',d:0,hogar:1},{t:'Revisar sacos de ropa',d:0,hogar:1}],
+          {t:'Jueves · Mochila de natación y bolsa de Stitch',d:0}],
     listas:{'Compras':[],'Usar pronto':[],'Números útiles':[],
       'MALETA':[{t:'Cargadores',d:0},{t:'Cinturón',d:0},{t:'Afeitadora',d:0},{t:'Pijama',d:0},{t:'Zapatos de vestir',d:0},{t:'Llaves',d:0}]},
-    comidas:{}, eventos:{}, premios:[], sonido:1
+    comidas:{}, eventos:{}, premios:[], sonido:1, hogarHechos:{}, hogarRafaV8:1
   };
 }
 function cargar(){
@@ -484,7 +484,8 @@ function cargar(){
   if(typeof estado.ocultarMaleta==='undefined') estado.ocultarMaleta=0;
   if(typeof estado.sonido==='undefined') estado.sonido=1;
   if(!estado.llavesMaleta){ estado.llavesMaleta=1; var hay=0,i; var m=estado.listas['MALETA']||[]; for(i=0;i<m.length;i++){ if(m[i].t==='Llaves') hay=1; } if(!hay) m.push({t:'Llaves',d:0}); estado.listas['MALETA']=m; }
-  if(!estado.hogarRafaV7){ estado.hogarRafaV7=1; if(!estado.rafa) estado.rafa=[]; var hogar=['Cierre de cocina', 'Repaso general salón', 'Ordenar zona 15 min (jueves)', 'Limpieza completa baño (4 ene)', 'Revisar ropa sucia/lavadora', 'Poner lavadora y tender', 'Revisar sacos de ropa'],hi,hj,hayH; for(hi=0;hi<hogar.length;hi++){ hayH=0; for(hj=0;hj<estado.rafa.length;hj++){ if(estado.rafa[hj].t===hogar[hi]){ hayH=1; estado.rafa[hj].hogar=1; } } if(!hayH) estado.rafa.push({t:hogar[hi],d:0,hogar:1}); } }
+  if(!estado.hogarHechos) estado.hogarHechos={};
+  if(!estado.hogarRafaV8){ estado.hogarRafaV8=1; if(!estado.rafa) estado.rafa=[]; var limpios=[],li; for(li=0;li<estado.rafa.length;li++){ if(!estado.rafa[li].hogar) limpios.push(estado.rafa[li]); } estado.rafa=limpios; }
 }
 function guardar(){
   try{ window.localStorage.setItem('panel-familiar-v1',JSON.stringify(estado)); }catch(e){}
@@ -626,23 +627,92 @@ var completadoAbierto={alba:0,lucia:0};
 function rutinaDeHoy(){
   var d=ahoraMadrid(); return RUTINAS[d.getDay()]||null;
 }
+
+/* ---------- Tareas hogar Rafa (como Todoist, por día/hora) ---------- */
+var HOGAR_DIA=[
+  {id:'cocina',t:'Cierre de cocina',dias:[1,2,3,4,5],hora:'09:30-13:00'},
+  {id:'repaso',t:'Repaso general salón',dias:[1,2,3,4,5],hora:'09:30-13:00'},
+  {id:'ordenar',t:'Ordenar zona 15 min',dias:[4],hora:'Jueves'}
+];
+var HOGAR_CUANDO=[
+  {id:'ropa',t:'Revisar ropa sucia/lavadora'},
+  {id:'lavadora',t:'Poner lavadora y tender'},
+  {id:'sacos',t:'Revisar sacos de ropa'}
+];
+function fechaCorta(d){ return DIAS_C[d.getDay()]+' '+d.getDate()+' '+MESES_C[d.getMonth()]; }
+function banoOcurrencia(hoy){
+  var base=new Date(2027,0,4), dia=86400000;
+  var h=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate());
+  var dif=Math.floor((h-base)/dia);
+  if(dif<0) return {fecha:base,toca:false};
+  var ult=new Date(base.getTime()+Math.floor(dif/21)*21*dia);
+  var claveUlt=claveFecha(ult);
+  if(!estado.hogarHechos['hogar|'+claveUlt+'|bano']) return {fecha:ult,toca:true,atrasada:claveUlt!==claveFecha(h)};
+  return {fecha:new Date(ult.getTime()+21*dia),toca:false};
+}
+function hogarHoyLista(){
+  var hoy=ahoraMadrid(), clave=claveFecha(hoy), out=[], i;
+  for(i=0;i<HOGAR_DIA.length;i++){
+    if(HOGAR_DIA[i].dias.indexOf(hoy.getDay())>=0)
+      out.push({id:HOGAR_DIA[i].id,t:HOGAR_DIA[i].t,sub:'Hoy · '+HOGAR_DIA[i].hora,clave:clave});
+  }
+  var b=banoOcurrencia(hoy);
+  if(b.toca) out.push({id:'bano',t:'Limpieza completa baño',sub:(b.atrasada?'Atrasada · ':'Hoy · ')+fechaCorta(b.fecha),clave:claveFecha(b.fecha)});
+  return out;
+}
+function hogarProximasLista(){
+  var hoy=ahoraMadrid(), out=[], i, d;
+  for(i=0;i<HOGAR_DIA.length;i++){
+    for(d=1;d<=7;d++){
+      var f=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+d);
+      if(HOGAR_DIA[i].dias.indexOf(f.getDay())>=0){
+        out.push({t:HOGAR_DIA[i].t,sub:fechaCorta(f)+' · '+HOGAR_DIA[i].hora,fecha:f}); break;
+      }
+    }
+  }
+  var b=banoOcurrencia(hoy);
+  if(!b.toca) out.push({t:'Limpieza completa baño',sub:fechaCorta(b.fecha)+' · cada 3 semanas',fecha:b.fecha});
+  out.sort(function(a,b2){ return a.fecha-b2.fecha; });
+  return out;
+}
+function filaHogarHoy(it){
+  var hecho=!!estado.hogarHechos['hogar|'+it.clave+'|'+it.id];
+  return '<button class="paso'+(hecho?' hecho':'')+'" data-accion="toggle-hogar" data-id="'+it.id+'" data-clave="'+it.clave+'">'
+    +'<span class="moneda">1</span><span class="txt">'+esc(it.t)+'<span class="hora">'+esc(it.sub)+'</span></span>'
+    +'<span class="circulo">'+(hecho?'✓':'')+'</span></button>';
+}
+function filaHogarCuando(it){
+  var hecho=!!estado.hogarHechos['hogar-cuando|'+it.id];
+  return '<button class="paso'+(hecho?' hecho':'')+'" data-accion="toggle-hogar-cuando" data-id="'+it.id+'">'
+    +'<span class="moneda">1</span><span class="txt">'+esc(it.t)+'<span class="hora">Cuando sea</span></span>'
+    +'<span class="circulo">'+(hecho?'✓':'')+'</span></button>';
+}
 function tarjetaPersona(p){
   var hoy=ahoraMadrid(), clave=claveFecha(hoy);
   var html='<div class="tarjeta '+p.id+'"><div class="tarjeta-cab">'
     +'<div class="inicial">'+p.inicial+'</div><h2>'+p.nombre+'</h2>';
   var cuerpo='', completados=0, total=0, i;
   if(p.id==='rafa'){
-    total=estado.rafa.length;
-    for(i=0;i<estado.rafa.length;i++){ if(estado.rafa[i].d) completados++; }
-    html+='<span class="por-hacer">'+(total-completados)+' por hacer</span>'
+    var listaHoy=hogarHoyLista(), listaProx=hogarProximasLista(), k;
+    total=listaHoy.length;
+    for(k=0;k<listaHoy.length;k++){ if(estado.hogarHechos['hogar|'+listaHoy[k].clave+'|'+listaHoy[k].id]) completados++; }
+    html+='<span class="por-hacer">'+(total-completados)+' hoy</span>'
       +'<button class="mas" data-accion="add-rafa">+</button></div>';
-    cuerpo+='<div class="lista-pasos">';
-    if(!total) cuerpo+='<div class="vacio">Nada pendiente<small>Toca + para añadir algo familiar.</small></div>';
+    cuerpo+='<div class="lista-pasos"><div class="rutina-titulo">Hoy · '+fechaCorta(hoy)+'</div>';
+    if(!total) cuerpo+='<div class="vacio" style="padding:10px">Hoy nada de casa ★</div>';
+    for(k=0;k<listaHoy.length;k++) cuerpo+=filaHogarHoy(listaHoy[k]);
+    cuerpo+='<div class="rutina-titulo">Próximas</div>';
+    for(k=0;k<listaProx.length;k++){
+      cuerpo+='<div class="paso bloqueado"><span class="moneda">1</span><span class="txt">'+esc(listaProx[k].t)
+        +'<span class="hora">'+esc(listaProx[k].sub)+'</span></span><span class="circulo">🔒</span></div>';
+    }
+    cuerpo+='<div class="rutina-titulo">Cuando sea</div>';
+    for(k=0;k<HOGAR_CUANDO.length;k++) cuerpo+=filaHogarCuando(HOGAR_CUANDO[k]);
     for(i=0;i<estado.rafa.length;i++){
       var it=estado.rafa[i];
       cuerpo+='<div style="display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center">'
         +'<button class="paso'+(it.d?' hecho':'')+'" data-accion="toggle-rafa" data-i="'+i+'">'
-        +(it.hogar?'<span class="moneda">1</span>':'')+'<span class="txt">'+esc(it.t)+'</span><span class="circulo">'+(it.d?'✓':'')+'</span></button>'
+        +'<span class="txt">'+esc(it.t)+'</span><span class="circulo">'+(it.d?'✓':'')+'</span></button>'
         +'<button class="borrar" data-accion="del-rafa" data-i="'+i+'">×</button></div>';
     }
     cuerpo+='</div>';
@@ -895,6 +965,12 @@ function pintarTareas(){
   document.getElementById('para-hoy-num').innerHTML=num?num+' por hacer':'';
   var pend='';
   if(filtro==='todos' || filtro==='rafa'){
+    var lh=hogarHoyLista(), hi2;
+    pend+='<div class="rutina-titulo">Rafa · Hoy</div>';
+    if(!lh.length) pend+='<div class="vacio">Hoy nada de casa ★</div>';
+    for(hi2=0;hi2<lh.length;hi2++) pend+=filaHogarHoy(lh[hi2]);
+    pend+='<div class="rutina-titulo">Rafa · Cuando sea</div>';
+    for(hi2=0;hi2<HOGAR_CUANDO.length;hi2++) pend+=filaHogarCuando(HOGAR_CUANDO[hi2]);
     for(i=0;i<estado.rafa.length;i++){
       pend+='<div style="display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center">'
         +'<button class="paso'+(estado.rafa[i].d?' hecho':'')+'" data-accion="toggle-rafa" data-i="'+i+'">'
@@ -1092,6 +1168,18 @@ document.body.onclick=function(e){
   }else if(accion==='casa'){
     sumarMoneda(p,1); sonidoDing(); confeti();
     aviso('¡+1 moneda para '+(p==='alba'?'Alba':'Lucía')+'!');
+  }else if(accion==='toggle-hogar'){
+    var idH=b.getAttribute('data-id'), claveH=b.getAttribute('data-clave');
+    var banoHoy=banoOcurrencia(hoy);
+    var esBanoAtrasado=(idH==='bano' && banoHoy.toca && claveH===claveFecha(banoHoy.fecha));
+    if(claveH!==claveHoy && !esBanoAtrasado){ aviso('Esa tarea se abre su día'); return; }
+    var kH='hogar|'+claveH+'|'+idH;
+    if(estado.hogarHechos[kH]){ delete estado.hogarHechos[kH]; sumarMoneda('rafa',-1); }
+    else{ estado.hogarHechos[kH]=1; sumarMoneda('rafa',1); sonidoDing(); confeti(); aviso('¡+1 moneda para Rafa!'); }
+  }else if(accion==='toggle-hogar-cuando'){
+    var kC='hogar-cuando|'+b.getAttribute('data-id');
+    if(estado.hogarHechos[kC]){ delete estado.hogarHechos[kC]; sumarMoneda('rafa',-1); }
+    else{ estado.hogarHechos[kC]=1; sumarMoneda('rafa',1); sonidoDing(); confeti(); aviso('¡+1 moneda para Rafa!'); }
   }else if(accion==='toggle-rafa'){
     estado.rafa[i].d=estado.rafa[i].d?0:1;
     if(estado.rafa[i].hogar) sumarMoneda('rafa',estado.rafa[i].d?1:-1);
