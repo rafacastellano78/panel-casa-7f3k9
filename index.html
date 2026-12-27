@@ -37,6 +37,8 @@ h1,h2,h3{margin:0}
 .moneda{display:inline-block;width:22px;height:22px;border-radius:50%;background:#f5b921;color:#5b3d00;font-size:13px;font-weight:700;text-align:center;line-height:22px;margin-right:9px;-webkit-flex:none;flex:none}
 .circulo{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.65);-webkit-flex:none;flex:none;margin-left:10px;text-align:center;line-height:29px;font-size:19px;font-weight:700}
 .paso.hecho .txt{text-decoration:line-through;opacity:.55}
+.paso.bloqueado{opacity:.55;cursor:default}
+.aviso-rutina{font-size:13px;font-weight:700;background:rgba(0,0,0,.3);border-radius:9px;padding:6px 9px;margin:4px 0}
 .paso.hecho .circulo{background:#fff;color:#27665e}
 .alba .paso.hecho .circulo{color:#8e3355}.lucia .paso.hecho .circulo{color:#b92c12}
 .completado{margin:10px 12px 12px;background:rgba(0,0,0,.32);border-radius:12px;padding:12px 14px;font-size:17px;font-weight:700;display:-webkit-flex;display:flex}
@@ -383,7 +385,7 @@ h1,h2,h3{margin:0}
     <button data-scr="premios"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a6 6 0 110-12 6 6 0 010 12zm-4 1l-2 6 6-3 6 3-2-6a8 8 0 01-8 0z"/></svg>Premios</button>
     <button data-scr="temporizadores"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a8 8 0 110-16 8 8 0 010 16zm1-15h-2v7l5 3 1-2-4-2V7zM9 2h6v2H9z"/></svg>Tempor.</button>
   </div>
-  <div class="marca">Panel familiar v2</div>
+  <div class="marca">Panel familiar v3</div>
 </nav>
 
 <div class="velo" id="velo">
@@ -517,37 +519,27 @@ function tarjetaPersona(p){
     cuerpo+='</div>';
   }else{
     var rut=rutinaDeHoy();
-    if(rut){
-      total=rut.pasos.length;
-      for(i=0;i<total;i++){ if(estado.hechos[clave+'|'+p.id+'|'+i]) completados++; }
-      html+='<span class="por-hacer">'+(total-completados)+' por hacer</span></div>';
-      cuerpo+='<div class="lista-pasos"><div class="rutina-titulo">'+rut.nombre+'</div>';
-      var mostrados=0;
-      for(i=0;i<total && mostrados<3;i++){
-        if(estado.hechos[clave+'|'+p.id+'|'+i]) continue;
-        cuerpo+='<button class="paso" data-accion="paso" data-p="'+p.id+'" data-i="'+i+'">'
+    var diaHoy=hoy.getDay(), activa=!!rut;
+    if(!rut) rut=RUTINAS[3]; // próxima rutina fuera de mié/jue: la del miércoles
+    total=rut.pasos.length;
+    if(activa){ for(i=0;i<total;i++){ if(estado.hechos[clave+'|'+p.id+'|'+i]) completados++; } }
+    html+='<span class="por-hacer">'+(activa?(total-completados)+' por hacer':'🔒 '+rut.nombre.replace('Rutina del ',''))+'</span></div>';
+    cuerpo+='<div class="lista-pasos"><div class="rutina-titulo">'+(activa?rut.nombre:'Próxima · '+rut.nombre)+'</div>';
+    if(!activa) cuerpo+='<div class="aviso-rutina">🔒 Se abre el '+rut.nombre.replace('Rutina del ','')+'</div>';
+    for(i=0;i<total;i++){
+      var hecho=activa && !!estado.hechos[clave+'|'+p.id+'|'+i];
+      if(activa){
+        cuerpo+='<button class="paso'+(hecho?' hecho':'')+'" data-accion="paso" data-p="'+p.id+'" data-i="'+i+'">'
           +'<span class="moneda">1</span><span class="txt">'+esc(rut.pasos[i])+'</span>'
-          +'<span class="circulo"></span></button>';
-        mostrados++;
+          +'<span class="circulo">'+(hecho?'✓':'')+'</span></button>';
+      }else{
+        cuerpo+='<div class="paso bloqueado"><span class="moneda">1</span><span class="txt">'+esc(rut.pasos[i])+'</span>'
+          +'<span class="circulo">🔒</span></div>';
       }
-      if(!mostrados) cuerpo+='<div class="vacio">¡Rutina terminada!</div>';
-      var quedan=total-completados;
-      cuerpo+='<div class="resumen-rutina">✓ '+completados+' hechos'
-        +(quedan>mostrados?' · y '+(quedan-mostrados)+' más después':'')+'</div></div>';
-    }else{
-      html+='</div><div class="lista-pasos">';
-      var diaHoy=hoy.getDay();
-      var proxima=(diaHoy===3)?4:3;
-      cuerpo+='<div class="rutina-titulo">Próxima · '+RUTINAS[proxima].nombre+'</div>';
-      for(i=0;i<RUTINAS[proxima].pasos.length && i<3;i++){
-        cuerpo+='<div class="paso" style="cursor:default"><span class="moneda">1</span><span class="txt" style="opacity:.85">'
-          +esc(RUTINAS[proxima].pasos[i])+'</span></div>';
-      }
-      if(RUTINAS[proxima].pasos.length>3)
-        cuerpo+='<div class="resumen-rutina">y '+(RUTINAS[proxima].pasos.length-3)+' pasos más</div>';
-      cuerpo+='</div>';
-      total=0; completados=0;
     }
+    if(activa && completados===total) cuerpo+='<div class="vacio">¡Rutina terminada!</div>';
+    cuerpo+='</div>';
+    if(!activa){ total=0; completados=0; }
   }
   var pct=total?Math.round(completados*100/total):0;
   html+='<div class="progreso"><div style="width:'+pct+'%"></div></div>'+cuerpo
