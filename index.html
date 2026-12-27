@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Panel familiar">
+<link rel="icon" href="data:,">
+<title>Panel familiar</title>
+<style>
+*{-webkit-box-sizing:border-box;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:#122334;color:#fff;font-family:-apple-system,Helvetica Neue,Helvetica,Arial,sans-serif;padding:12px 12px 92px 12px}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:#fff;min-height:44px}
+input,select{font-family:inherit;font-size:17px}
+h1,h2,h3{margin:0}
+.screen{display:none}
+.screen.activa{display:block}
+/* ---------- Inicio ---------- */
+.inicio{display:-webkit-flex;display:flex;-webkit-align-items:stretch;align-items:stretch}
+.zona-tarjetas{-webkit-flex:1;flex:1;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:-5px}
+.tarjeta{width:49%;margin:5px 0.5%;border-radius:16px;overflow:hidden;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;min-height:308px}
+.tarjeta.rafa{background:#27665e}.tarjeta.alba{background:#8e3355}.tarjeta.lucia{background:#b92c12}
+.tarjeta-cab{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:12px 14px}
+.rafa .tarjeta-cab{background:#35907f}.alba .tarjeta-cab{background:#c94f7c}.lucia .tarjeta-cab{background:#f0441e}
+.inicial{width:62px;height:62px;border-radius:50%;border:4px solid rgba(255,255,255,.55);text-align:center;line-height:54px;font-size:30px;font-weight:700;-webkit-flex:none;flex:none}
+.tarjeta-cab h2{font-size:27px;margin-left:14px;-webkit-flex:1;flex:1}
+.por-hacer{font-size:15px;opacity:.85;margin-right:6px;white-space:nowrap}
+.mas{width:46px;height:46px;font-size:34px;line-height:1;-webkit-flex:none;flex:none}
+.progreso{height:6px;background:rgba(0,0,0,.25)}
+.progreso div{height:6px;background:#fff;width:0}
+.lista-pasos{-webkit-flex:1;flex:1;padding:6px 14px;overflow-y:auto}
+.paso{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;width:100%;text-align:left;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.22);font-size:18px}
+.paso .txt{-webkit-flex:1;flex:1;line-height:1.25}
+.paso .hora{opacity:.75;font-size:15px;display:block}
+.moneda{display:inline-block;width:22px;height:22px;border-radius:50%;background:#f5b921;color:#5b3d00;font-size:13px;font-weight:700;text-align:center;line-height:22px;margin-right:9px;-webkit-flex:none;flex:none}
+.circulo{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.65);-webkit-flex:none;flex:none;margin-left:10px;text-align:center;line-height:29px;font-size:19px;font-weight:700}
+.paso.hecho .txt{text-decoration:line-through;opacity:.55}
+.paso.hecho .circulo{background:#fff;color:#27665e}
+.alba .paso.hecho .circulo{color:#8e3355}.lucia .paso.hecho .circulo{color:#b92c12}
+.completado{margin:10px 12px 12px;background:rgba(0,0,0,.32);border-radius:12px;padding:12px 14px;font-size:17px;font-weight:700;display:-webkit-flex;display:flex}
+.completado span{-webkit-flex:1;flex:1}
+.completado b{background:rgba(255,255,255,.25);border-radius:50%;width:28px;height:28px;text-align:center;line-height:28px}
+.vacio{padding:22px 18px;text-align:center;font-size:18px;line-height:1.45;opacity:.92}
+.vacio small{display:block;font-size:15px;opacity:.75;margin-top:6px}
+.rutina-titulo{font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;opacity:.8;padding:12px 0 2px}
+.maleta{background:#1d3247}
+.maleta .tarjeta-cab{background:#1d3247;padding-top:16px}
+.maleta .tarjeta-cab h2{margin-left:0;font-size:23px;letter-spacing:.5px}
+.maleta .paso{font-size:19px}
+.borrar{width:40px;height:40px;font-size:20px;opacity:.55;-webkit-flex:none;flex:none}
+/* Columna derecha */
+.rail{width:330px;-webkit-flex:none;flex:none;margin-left:10px}
+.reloj{background:#8ec9e8;color:#17303f;border-radius:16px;padding:16px 18px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+.reloj .hora-grande{font-size:52px;font-weight:800;line-height:1}
+.reloj .fecha{margin-left:16px}
+.reloj .fecha b{font-size:29px;display:block;line-height:1.1}
+.reloj .fecha span{font-size:18px}
+.panel{background:#1d3247;border-radius:16px;padding:16px 18px;margin-top:10px}
+.panel h3{font-size:21px;display:-webkit-flex;display:flex}
+.panel h3 span{-webkit-flex:1;flex:1}
+.panel h3 small{font-size:15px;opacity:.7;font-weight:400}
+.panel p{margin:8px 0 0;font-size:16px;opacity:.85;line-height:1.4}
+.mini-cal{width:100%;border-collapse:collapse;margin-top:8px}
+.mini-cal th{font-size:13px;opacity:.65;padding:5px 0}
+.mini-cal td{text-align:center;font-size:16px;padding:6px 0;border-radius:8px}
+.mini-cal td.fuera{opacity:.35}
+.mini-cal td.hoy{background:#43586e;font-weight:800}
+.mini-cal td.con-evento{color:#f5b921;font-weight:700}
+/* ---------- Barra inferior ---------- */
+.barra{position:fixed;left:0;right:0;bottom:0;background:#1a2f45;border-top:1px solid rgba(255,255,255,.12);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px)) 10px;z-index:40}
+.barra .hora-barra{font-size:26px;font-weight:800;margin-right:8px}
+.barra .fecha-barra{font-size:14px;opacity:.8;margin-right:14px;line-height:1.3}
+.nav{-webkit-flex:1;flex:1;display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center}
+.nav button{width:76px;padding:4px 0 2px;border-radius:12px;color:#9db4c8;font-size:12px}
+.nav button svg{display:block;margin:0 auto 2px}
+.nav button.activo{color:#fff;background:rgba(255,255,255,.1)}
+.marca{font-size:17px;font-weight:700;opacity:.85;margin-left:10px;white-space:nowrap}
+/* ---------- Pantallas ---------- */
+.cab-pantalla{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:4px 2px 14px}
+.cab-pantalla h2{font-size:30px;margin-right:16px}
+.pastillas{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.pastilla{border:2px solid rgba(255,255,255,.35);border-radius:24px;padding:8px 18px;font-size:17px;margin:3px 6px 3px 0;min-height:44px}
+.pastilla.activa{background:#f58220;border-color:#f58220;font-weight:700}
+.pastilla.p-rafa{border-color:#35907f}.pastilla.p-alba{border-color:#c94f7c}.pastilla.p-lucia{border-color:#f0441e}
+.pastilla.p-rafa.activa{background:#35907f}.pastilla.p-alba.activa{background:#c94f7c}.pastilla.p-lucia.activa{background:#f0441e}
+.columnas{display:-webkit-flex;display:flex;-webkit-align-items:stretch;align-items:stretch;margin:-5px}
+.columna{-webkit-flex:1;flex:1;background:#1d3247;border-radius:16px;padding:16px;margin:5px;min-height:420px}
+.columna h3{font-size:22px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+.columna h3 span{-webkit-flex:1;flex:1}
+.columna h3 small{opacity:.65;font-size:15px;margin-right:8px}
+.tareas-casa{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:8px -4px}
+.casa{width:47%;margin:4px 1.5%;background:#2a4159;border-radius:14px;padding:14px 10px;text-align:center}
+.casa b{display:block;font-size:17px;line-height:1.25;min-height:44px}
+.casa .quien{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;margin-top:8px}
+.casa .quien button{width:44px;height:44px;border-radius:50%;font-weight:800;font-size:18px;margin:0 5px}
+.btn-alba{background:#c94f7c}.btn-lucia{background:#f0441e}.btn-rafa{background:#35907f}
+/* Calendario */
+.cal-grande{width:100%;border-collapse:separate;border-spacing:4px}
+.cal-grande th{font-size:14px;opacity:.65;padding:6px 0}
+.cal-grande td{background:#1d3247;border-radius:12px;vertical-align:top;padding:8px;height:86px;width:14.28%;cursor:pointer}
+.cal-grande td.fuera{opacity:.35}
+.cal-grande td.hoy{outline:3px solid #f58220}
+.cal-grande td.sel{background:#2c4a68}
+.cal-grande .num{font-size:18px;font-weight:700}
+.cal-grande .ev{font-size:13px;background:#35907f;border-radius:6px;padding:2px 6px;margin-top:4px;line-height:1.3}
+.dia-detalle{margin-top:12px}
+/* Comidas */
+.comidas{width:100%;border-collapse:separate;border-spacing:5px}
+.comidas th{font-size:17px;text-align:left;padding:6px 8px}
+.comidas td{background:#1d3247;border-radius:12px;padding:12px;min-height:64px;vertical-align:top;cursor:pointer;font-size:16px;line-height:1.35}
+.comidas td.dia{background:none;font-weight:700;font-size:17px;cursor:default;width:110px}
+.comidas td.dia small{display:block;opacity:.65;font-weight:400}
+.comidas td.hoy-dia{background:#f58220;border-radius:12px}
+.comidas td .mas-celda{opacity:.4;font-size:22px}
+/* Listas */
+.listas-wrap{display:-webkit-flex;display:flex;-webkit-align-items:stretch;align-items:stretch}
+.menu-listas{width:280px;-webkit-flex:none;flex:none;background:#16283a;border-radius:16px;padding:14px;margin-right:10px}
+.menu-listas h3{font-size:22px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:10px}
+.menu-listas h3 span{-webkit-flex:1;flex:1}
+.menu-listas button.item-lista{display:-webkit-flex;display:flex;width:100%;text-align:left;font-size:19px;padding:14px 12px;border-radius:12px;border:2px solid transparent}
+.menu-listas button.item-lista.activa{border-color:#f58220;background:#22384f;font-weight:700}
+.menu-listas button.item-lista span{-webkit-flex:1;flex:1}
+.menu-listas button.item-lista small{opacity:.65}
+.detalle-lista{-webkit-flex:1;flex:1;background:#1d3247;border-radius:16px;padding:18px;min-height:480px}
+.detalle-lista h3{font-size:24px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+.detalle-lista h3 span{-webkit-flex:1;flex:1}
+/* Premios */
+.premios-wrap{display:-webkit-flex;display:flex;-webkit-align-items:stretch;align-items:stretch;margin:-5px}
+.tarjeta-monedas{-webkit-flex:1;flex:1;border-radius:16px;padding:22px 14px;margin:5px;text-align:center;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;min-height:460px}
+.tarjeta-monedas.rafa{background:#27665e}.tarjeta-monedas.alba{background:#8e3355}.tarjeta-monedas.lucia{background:#b92c12}
+.tarjeta-monedas h3{font-size:22px}
+.tarjeta-monedas .saldo{font-size:84px;font-weight:800;line-height:1.1}
+.tarjeta-monedas .rotulo{font-size:14px;letter-spacing:1.5px;text-transform:uppercase;opacity:.9}
+.tarjeta-monedas .pie{margin-top:auto;font-size:16px;opacity:.9}
+.tarjeta-monedas .para-gastar{display:inline-block;background:rgba(0,0,0,.4);border-radius:20px;padding:7px 18px;font-weight:700;margin-top:10px}
+.tienda{-webkit-flex:1.15;flex:1.15;background:#1d3247;border-radius:16px;padding:18px;margin:5px}
+.tienda h3{font-size:23px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+.tienda h3 span{-webkit-flex:1;flex:1}
+.premio{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.15)}
+.premio .txt{-webkit-flex:1;flex:1;font-size:18px}
+.premio .coste{color:#f5b921;font-weight:800;margin-right:10px;white-space:nowrap}
+.premio button.canjear{width:46px;height:46px;border-radius:50%;font-weight:800;font-size:18px;margin-left:6px}
+.premio button.canjear:disabled{opacity:.3}
+/* Temporizadores */
+.temp-presets{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:-5px}
+.temp-presets button{-webkit-flex:1;flex:1;min-width:130px;background:#f58220;border-radius:14px;font-size:26px;font-weight:800;padding:20px 0;margin:5px}
+.temp-casa{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:10px -5px}
+.temp-casa button{-webkit-flex:1;flex:1;min-width:180px;background:#2a4159;border-radius:14px;font-size:20px;font-weight:700;padding:18px 10px;margin:5px;text-align:left}
+.temp-casa button small{display:block;font-weight:400;opacity:.75;font-size:15px;margin-top:3px}
+.temp-activos{margin-top:16px}
+.temp-activo{background:#1d3247;border-radius:14px;padding:16px 18px;margin-bottom:10px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.temp-activo .cuenta{font-size:44px;font-weight:800;min-width:170px}
+.temp-activo .nombre{-webkit-flex:1;flex:1;font-size:19px}
+.temp-activo button{background:#2a4159;border-radius:10px;padding:10px 14px;font-size:16px;margin-left:8px;min-height:46px}
+.temp-activo.fin{background:#f58220}
+.ruleta{background:#1d3247;border-radius:16px;padding:22px;margin-top:16px;text-align:center}
+.ruleta .resultado{font-size:34px;font-weight:800;min-height:48px;margin:10px 0}
+.btn-grande{background:#2a4159;border-radius:14px;font-size:20px;font-weight:700;padding:16px 30px;margin:5px;min-height:58px}
+/* Modal */
+.velo{display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(5,12,20,.72);z-index:60}
+.velo.abierto{display:block}
+.modal{background:#1d3247;border-radius:18px;max-width:520px;margin:12vh auto 0 auto;padding:24px;width:92%}
+.modal h3{font-size:23px;margin-bottom:14px}
+.modal input[type=text],.modal input[type=number]{width:100%;padding:14px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:#122334;color:#fff;margin-bottom:12px}
+.modal .botones{display:-webkit-flex;display:flex}
+.modal .botones button{-webkit-flex:1;flex:1;border-radius:12px;padding:15px 0;font-size:18px;font-weight:700;margin:0 4px;min-height:54px}
+.btn-ok{background:#f58220}.btn-cancel{background:#2a4159}
+.aviso{position:fixed;left:50%;bottom:96px;margin-left:-170px;width:340px;background:#f58220;color:#fff;text-align:center;font-size:18px;font-weight:700;border-radius:14px;padding:15px;z-index:70;display:none}
+@media (max-width:900px){
+  .inicio{-webkit-flex-direction:column;flex-direction:column}
+  .rail{width:auto;margin:10px 0 0 0}
+  .tarjeta{width:99%;min-height:0}
+  .columnas,.premios-wrap,.listas-wrap{-webkit-flex-direction:column;flex-direction:column}
+  .columna{min-height:0}
+  .menu-listas{width:auto;margin:0 0 10px 0}
+  .barra .fecha-barra,.marca,.barra .hora-barra{display:none}
+  .barra{padding-left:4px;padding-right:4px}
+  .nav button{-webkit-flex:1;flex:1;width:auto;min-width:0;font-size:10px;white-space:nowrap;overflow:hidden;padding-left:0;padding-right:0}
+  .cal-grande td{height:60px;padding:5px}
+  .cal-grande .ev{display:none}
+  .comidas th{font-size:13px}
+  .comidas td{font-size:13px;padding:8px}
+  .comidas td.dia{width:64px;font-size:14px}
+  .tarjeta-monedas{min-height:250px}
+  .temp-activo .cuenta{min-width:120px;font-size:36px}
+  .temp-activo button{margin:6px 6px 0 0}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ INICIO ============ -->
+<section class="screen activa" id="scr-inicio">
+  <div class="inicio">
+    <div class="zona-tarjetas" id="zona-tarjetas"></div>
+    <div class="rail">
+      <div class="reloj">
+        <div class="hora-grande" id="reloj-hora">--:--</div>
+        <div class="fecha"><b id="reloj-dia">—</b><span id="reloj-fecha">—</span></div>
+      </div>
+      <div class="panel">
+        <h3><span id="mini-cal-mes">—</span></h3>
+        <table class="mini-cal" id="mini-cal"></table>
+      </div>
+      <div class="panel">
+        <h3><span>Hoy</span><small id="hoy-fecha"></small></h3>
+        <p id="hoy-contenido">Nada más</p>
+      </div>
+      <div class="panel">
+        <h3><span>Comidas</span></h3>
+        <p id="hoy-comidas">Nada planeado hoy</p>
+      </div>
+      <div class="panel">
+        <h3><span>Compras</span></h3>
+        <p id="hoy-compras">Nada en la lista</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CALENDARIO ============ -->
+<section class="screen" id="scr-calendario">
+  <div class="cab-pantalla">
+    <button class="pastilla" id="cal-antes">&lsaquo;</button>
+    <h2 id="cal-titulo">—</h2>
+    <button class="pastilla" id="cal-despues">&rsaquo;</button>
+    <button class="pastilla" id="cal-hoy">Hoy</button>
+  </div>
+  <table class="cal-grande" id="cal-grande"></table>
+  <div class="panel dia-detalle">
+    <h3><span id="dia-sel-titulo">—</span><button class="mas" id="dia-sel-mas">+</button></h3>
+    <div id="dia-sel-eventos"></div>
+  </div>
+</section>
+
+<!-- ============ TAREAS ============ -->
+<section class="screen" id="scr-tareas">
+  <div class="cab-pantalla">
+    <div class="pastillas" id="filtro-personas">
+      <button class="pastilla activa" data-f="todos">Todos</button>
+      <button class="pastilla p-rafa" data-f="rafa">Rafa</button>
+      <button class="pastilla p-alba" data-f="alba">Alba</button>
+      <button class="pastilla p-lucia" data-f="lucia">Lucía</button>
+    </div>
+  </div>
+  <div class="columnas">
+    <div class="columna">
+      <h3><span>Para hoy</span><small id="para-hoy-num"></small></h3>
+      <div id="para-hoy"></div>
+    </div>
+    <div class="columna">
+      <h3><span>Pendientes de Rafa</span><button class="mas" id="pend-mas">+</button></h3>
+      <div id="pendientes"></div>
+    </div>
+    <div class="columna">
+      <h3><span>Cuando sea</span></h3>
+      <p style="opacity:.75;font-size:15px;margin:6px 0 0">Toca tu inicial al terminar: 1 moneda.</p>
+      <div class="tareas-casa" id="tareas-casa"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COMIDAS ============ -->
+<section class="screen" id="scr-comidas">
+  <div class="cab-pantalla"><h2>Comidas de la semana</h2></div>
+  <table class="comidas" id="tabla-comidas"></table>
+</section>
+
+<!-- ============ LISTAS ============ -->
+<section class="screen" id="scr-listas">
+  <div class="listas-wrap">
+    <div class="menu-listas">
+      <h3><span>Listas</span><button class="mas" id="lista-nueva">+</button></h3>
+      <div id="menu-listas"></div>
+    </div>
+    <div class="detalle-lista">
+      <h3><span id="lista-titulo">—</span><button class="mas" id="lista-mas">+</button></h3>
+      <div id="lista-items"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PREMIOS ============ -->
+<section class="screen" id="scr-premios">
+  <div class="cab-pantalla"><h2>Monedas y premios</h2></div>
+  <div class="premios-wrap" id="premios-wrap"></div>
+</section>
+
+<!-- ============ TEMPORIZADORES ============ -->
+<section class="screen" id="scr-temporizadores">
+  <div class="cab-pantalla"><h2>Temporizadores</h2></div>
+  <div class="temp-presets">
+    <button data-min="1">1m</button><button data-min="2">2m</button>
+    <button data-min="5">5m</button><button data-min="10">10m</button>
+  </div>
+  <div class="temp-casa">
+    <button data-min="80" data-nombre="Lavadora">Lavadora<small>1h 20m</small></button>
+    <button data-min="90" data-nombre="Secadora">Secadora<small>1h 30m</small></button>
+    <button data-min="110" data-nombre="Lavavajillas">Lavavajillas<small>1h 50m</small></button>
+  </div>
+  <div class="temp-activos" id="temp-activos"></div>
+  <div class="ruleta">
+    <h3 style="font-size:23px">Ruleta de la casa</h3>
+    <div class="resultado" id="ruleta-resultado">¿A quién le toca?</div>
+    <button class="btn-grande" id="btn-ruleta">Girar la ruleta</button>
+    <button class="btn-grande" id="btn-que-hago">¿Qué hago ahora?</button>
+  </div>
+</section>
+
+<!-- ============ BARRA INFERIOR ============ -->
+<nav class="barra">
+  <div class="hora-barra" id="barra-hora">--:--</div>
+  <div class="fecha-barra" id="barra-fecha">—</div>
+  <div class="nav" id="nav">
+    <button data-scr="inicio" class="activo"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"/></svg>Inicio</button>
+    <button data-scr="calendario"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h14a2 2 0 012 2v13a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2zm0 5v10h14V9H5zm3-6h2v4H8V3zm8 0h2v4h-2V3z"/></svg>Calendario</button>
+    <button data-scr="tareas"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M9 11l3 3L22 4l-2-2-8 8-1-1zM3 5h11v2H5v12h12v-7h2v9H3z"/></svg>Tareas</button>
+    <button data-scr="comidas"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7 2v8H5V2H3v8a2 2 0 002 2v10h2V12a2 2 0 002-2V2H7zm11 0c-2 0-3 3-3 7 0 3 1 4 2 4v9h2V2h-1z"/></svg>Comidas</button>
+    <button data-scr="listas"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16v2H4zm0 7h16v2H4zm0 7h10v2H4z"/></svg>Listas</button>
+    <button data-scr="premios"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a6 6 0 110-12 6 6 0 010 12zm-4 1l-2 6 6-3 6 3-2-6a8 8 0 01-8 0z"/></svg>Premios</button>
+    <button data-scr="temporizadores"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a8 8 0 110-16 8 8 0 010 16zm1-15h-2v7l5 3 1-2-4-2V7zM9 2h6v2H9z"/></svg>Tempor.</button>
+  </div>
+  <div class="marca">Panel familiar</div>
+</nav>
+
+<div class="velo" id="velo">
+  <div class="modal">
+    <h3 id="modal-titulo">Añadir</h3>
+    <input type="text" id="modal-texto" autocomplete="off">
+    <input type="number" id="modal-numero" style="display:none" min="1" placeholder="Monedas">
+    <div class="botones">
+      <button class="btn-cancel" id="modal-cancel">Cancelar</button>
+      <button class="btn-ok" id="modal-ok">Guardar</button>
+    </div>
+  </div>
+</div>
+<div class="aviso" id="aviso"></div>
+
+<script>
+/* Panel familiar — ES5 para iPad mini 2 / iOS 12. Estado en localStorage. */
+var DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+var DIAS_C=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+var MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+var MESES_C=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+var RUTINAS={
+  3:{nombre:'Rutina del miércoles',pasos:[
+    'Contar algo chulo del día','Lavarse los dientes','Hacer los deberes',
+    '16:30 · Preparar el bañador','16:55 · Natación en El Perú','Recoger el salón',
+    'Cenar','Dientes y pijama','22:00 · A dormir']},
+  4:{nombre:'Rutina del jueves',pasos:[
+    'Vestirse','Peinarse','Hacer la cama','Desayunar','Lavarse los dientes',
+    'Preparar la mochila','08:45 · ¡Listas!']}
+};
+var TAREAS_CASA=['Vaciar el bote de la cocina','Sacar el reciclaje','Vaciar el lavavajillas','Barrer el piso','Tender la ropa'];
+var PERSONAS=[
+  {id:'rafa',nombre:'Rafa',inicial:'R'},
+  {id:'alba',nombre:'Alba',inicial:'A'},
+  {id:'lucia',nombre:'Lucía',inicial:'L'}
+];
+var estado=null;
+function estadoInicial(){
+  return {
+    hechos:{}, monedas:{rafa:0,alba:0,lucia:0}, ganadasSemana:{},
+    rafa:[{t:'Miércoles 14:40 · Recoger a Alba y Lucía en el colegio',d:0},
+          {t:'Miércoles · Mochila de natación para El Perú',d:0},
+          {t:'Jueves · Mochila de natación y bolsa de Stitch',d:0}],
+    listas:{'Compras':[],'Usar pronto':[],'Números útiles':[],
+      'MALETA':[{t:'Cargadores',d:0},{t:'Cinturón',d:0},{t:'Afeitadora',d:0},{t:'Pijama',d:0},{t:'Zapatos de vestir',d:0}]},
+    comidas:{}, eventos:{}, premios:[]
+  };
+}
+function cargar(){
+  try{
+    var raw=window.localStorage.getItem('panel-familiar-v1');
+    if(raw){ estado=JSON.parse(raw); }
+  }catch(e){}
+  if(!estado || !estado.listas){ estado=estadoInicial(); }
+  if(!estado.monedas) estado.monedas={rafa:0,alba:0,lucia:0};
+  if(!estado.ganadasSemana) estado.ganadasSemana={};
+}
+function guardar(){
+  try{ window.localStorage.setItem('panel-familiar-v1',JSON.stringify(estado)); }catch(e){}
+}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function pad(n){ return (n<10?'0':'')+n; }
+function claveFecha(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function ahoraMadrid(){
+  try{
+    var f=new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+    var p=f.formatToParts(new Date()), o={}, i;
+    for(i=0;i<p.length;i++){ o[p[i].type]=p[i].value; }
+    return new Date(+o.year,+o.month-1,+o.day,+o.hour%24,+o.minute,+o.second);
+  }catch(e){ return new Date(); }
+}
+function aviso(txt){
+  var a=document.getElementById('aviso'); a.innerHTML=esc(txt); a.style.display='block';
+  setTimeout(function(){ a.style.display='none'; },2600);
+}
+/* ---------- Modal genérico ---------- */
+var modalCb=null;
+function pedir(titulo,valor,conNumero,cb){
+  document.getElementById('modal-titulo').innerHTML=esc(titulo);
+  var t=document.getElementById('modal-texto'); t.value=valor||'';
+  var n=document.getElementById('modal-numero');
+  n.style.display=conNumero?'block':'none'; n.value='';
+  modalCb=cb;
+  document.getElementById('velo').className='velo abierto';
+  setTimeout(function(){ t.focus(); },60);
+}
+function cerrarModal(){ document.getElementById('velo').className='velo'; modalCb=null; }
+document.getElementById('modal-cancel').onclick=cerrarModal;
+document.getElementById('modal-ok').onclick=function(){
+  var t=document.getElementById('modal-texto').value.replace(/^\s+|\s+$/g,'');
+  var n=parseInt(document.getElementById('modal-numero').value,10);
+  var cb=modalCb; cerrarModal();
+  if(cb) cb(t,isNaN(n)?0:n);
+};
+document.getElementById('modal-texto').onkeydown=function(e){ if(e.keyCode===13) document.getElementById('modal-ok').click(); };
+
+/* ---------- Monedas ---------- */
+function claveSemana(d){
+  var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  var dia=(x.getDay()+6)%7; x.setDate(x.getDate()-dia);
+  return claveFecha(x);
+}
+function sumarMoneda(persona,delta){
+  estado.monedas[persona]=Math.max(0,(estado.monedas[persona]||0)+delta);
+  var k=claveSemana(ahoraMadrid())+'|'+persona;
+  estado.ganadasSemana[k]=Math.max(0,(estado.ganadasSemana[k]||0)+delta);
+}
+/* ---------- Inicio ---------- */
+function rutinaDeHoy(){
+  var d=ahoraMadrid(); return RUTINAS[d.getDay()]||null;
+}
+function tarjetaPersona(p){
+  var hoy=ahoraMadrid(), clave=claveFecha(hoy);
+  var html='<div class="tarjeta '+p.id+'"><div class="tarjeta-cab">'
+    +'<div class="inicial">'+p.inicial+'</div><h2>'+p.nombre+'</h2>';
+  var cuerpo='', completados=0, total=0, i;
+  if(p.id==='rafa'){
+    total=estado.rafa.length;
+    for(i=0;i<estado.rafa.length;i++){ if(estado.rafa[i].d) completados++; }
+    html+='<span class="por-hacer">'+(total-completados)+' por hacer</span>'
+      +'<button class="mas" data-accion="add-rafa">+</button></div>';
+    cuerpo+='<div class="lista-pasos">';
+    if(!total) cuerpo+='<div class="vacio">Nada pendiente<small>Toca + para añadir algo familiar.</small></div>';
+    for(i=0;i<estado.rafa.length;i++){
+      var it=estado.rafa[i];
+      cuerpo+='<div style="display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center">'
+        +'<button class="paso'+(it.d?' hecho':'')+'" data-accion="toggle-rafa" data-i="'+i+'">'
+        +'<span class="txt">'+esc(it.t)+'</span><span class="circulo">'+(it.d?'✓':'')+'</span></button>'
+        +'<button class="borrar" data-accion="del-rafa" data-i="'+i+'">×</button></div>';
+    }
+    cuerpo+='</div>';
+  }else{
+    var rut=rutinaDeHoy();
+    if(rut){
+      total=rut.pasos.length;
+      for(i=0;i<total;i++){ if(estado.hechos[clave+'|'+p.id+'|'+i]) completados++; }
+      html+='<span class="por-hacer">'+(total-completados)+' por hacer</span></div>';
+      cuerpo+='<div class="lista-pasos"><div class="rutina-titulo">'+rut.nombre+'</div>';
+      for(i=0;i<total;i++){
+        var hecho=!!estado.hechos[clave+'|'+p.id+'|'+i];
+        cuerpo+='<button class="paso'+(hecho?' hecho':'')+'" data-accion="paso" data-p="'+p.id+'" data-i="'+i+'">'
+          +'<span class="moneda">1</span><span class="txt">'+esc(rut.pasos[i])+'</span>'
+          +'<span class="circulo">'+(hecho?'✓':'')+'</span></button>';
+      }
+      cuerpo+='</div>';
+    }else{
+      html+='</div><div class="lista-pasos">'
+        +'<div class="vacio" style="padding:14px 10px 4px">Hoy no hay rutina<small>La rutina es el miércoles y el jueves.</small></div>';
+      var diaHoy=hoy.getDay();
+      var proxima=(diaHoy===3)?4:3;
+      cuerpo+='<div class="rutina-titulo">Próxima · '+RUTINAS[proxima].nombre+'</div>';
+      for(i=0;i<RUTINAS[proxima].pasos.length;i++){
+        cuerpo+='<div class="paso" style="cursor:default;padding:6px 0;font-size:16px"><span class="moneda">1</span><span class="txt" style="opacity:.85">'
+          +esc(RUTINAS[proxima].pasos[i])+'</span></div>';
+      }
+      cuerpo+='</div>';
+      total=0; completados=0;
+    }
+  }
+  var pct=total?Math.round(completados*100/total):0;
+  html+='<div class="progreso"><div style="width:'+pct+'%"></div></div>'+cuerpo
+    +'<div class="completado"><span>Completado</span><b>'+completados+'</b></div></div>';
+  return html;
+}
+function tarjetaMaleta(){
+  var items=estado.listas['MALETA']||[], quedan=0, i;
+  for(i=0;i<items.length;i++){ if(!items[i].d) quedan++; }
+  var html='<div class="tarjeta maleta"><div class="tarjeta-cab"><h2>MALETA</h2>'
+    +'<span class="por-hacer">'+quedan+' por hacer</span>'
+    +'<button class="mas" data-accion="add-lista" data-lista="MALETA">+</button></div>'
+    +'<div class="lista-pasos">';
+  if(!items.length) html+='<div class="vacio">Maleta vacía<small>Toca + para meter cosas.</small></div>';
+  for(i=0;i<items.length;i++){
+    html+='<div style="display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center">'
+      +'<button class="paso'+(items[i].d?' hecho':'')+'" data-accion="toggle-lista" data-lista="MALETA" data-i="'+i+'">'
+      +'<span class="txt">'+esc(items[i].t)+'</span><span class="circulo">'+(items[i].d?'✓':'')+'</span></button>'
+      +'<button class="borrar" data-accion="del-lista" data-lista="MALETA" data-i="'+i+'">×</button></div>';
+  }
+  html+='</div></div>';
+  return html;
+}
+function pintarInicio(){
+  document.getElementById('zona-tarjetas').innerHTML=
+    tarjetaPersona(PERSONAS[0])+tarjetaPersona(PERSONAS[1])
+    +tarjetaPersona(PERSONAS[2])+tarjetaMaleta();
+  pintarRail();
+}
+function pintarRail(){
+  var hoy=ahoraMadrid(), clave=claveFecha(hoy);
+  document.getElementById('mini-cal-mes').innerHTML=MESES[hoy.getMonth()];
+  document.getElementById('mini-cal').innerHTML=rejillaMes(hoy.getFullYear(),hoy.getMonth(),true);
+  document.getElementById('hoy-fecha').innerHTML=DIAS_C[hoy.getDay()]+' '+hoy.getDate()+' '+MESES_C[hoy.getMonth()];
+  var evs=estado.eventos[clave]||[], partes=[], i;
+  var rut=rutinaDeHoy();
+  if(rut) partes.push(rut.nombre+' de Alba y Lucía');
+  for(i=0;i<evs.length;i++) partes.push(esc(evs[i].t));
+  document.getElementById('hoy-contenido').innerHTML=partes.length?partes.join('<br>'):'Nada más';
+  var comidas=[], tipos=['Desayuno','Almuerzo','Cena','Snacks'];
+  for(i=0;i<tipos.length;i++){
+    var v=estado.comidas[clave+'|'+tipos[i]];
+    if(v) comidas.push(tipos[i]+': '+esc(v));
+  }
+  document.getElementById('hoy-comidas').innerHTML=comidas.length?comidas.join('<br>'):'Nada planeado hoy';
+  var compras=estado.listas['Compras']||[], pend=[];
+  for(i=0;i<compras.length;i++){ if(!compras[i].d) pend.push(esc(compras[i].t)); }
+  document.getElementById('hoy-compras').innerHTML=pend.length?pend.join(' · '):'Nada en la lista';
+}
+function rejillaMes(anio,mes,mini){
+  var primero=new Date(anio,mes,1);
+  var desplazamiento=(primero.getDay()+6)%7;
+  var diasMes=new Date(anio,mes+1,0).getDate();
+  var diasAntes=new Date(anio,mes,0).getDate();
+  var hoy=ahoraMadrid(), claveHoy=claveFecha(hoy);
+  var html='<tr><th>L</th><th>M</th><th>M</th><th>J</th><th>V</th><th>S</th><th>D</th></tr><tr>';
+  var celdas=desplazamiento+diasMes, totalCeldas=Math.ceil(celdas/7)*7, i;
+  for(i=0;i<totalCeldas;i++){
+    if(i>0 && i%7===0) html+='</tr><tr>';
+    var num, fuera=false, fecha;
+    if(i<desplazamiento){ num=diasAntes-desplazamiento+1+i; fuera=true; fecha=new Date(anio,mes-1,num); }
+    else if(i>=celdas){ num=i-celdas+1; fuera=true; fecha=new Date(anio,mes+1,num); }
+    else{ num=i-desplazamiento+1; fecha=new Date(anio,mes,num); }
+    var clave=claveFecha(fecha), clases=[];
+    if(fuera) clases.push('fuera');
+    if(clave===claveHoy) clases.push('hoy');
+    if(estado.eventos[clave] && estado.eventos[clave].length) clases.push('con-evento');
+    if(!mini && clave===claveFecha(diaSeleccionado)) clases.push('sel');
+    if(mini){
+      html+='<td class="'+clases.join(' ')+'">'+num+'</td>';
+    }else{
+      var evs=estado.eventos[clave]||[], evHtml='', j;
+      for(j=0;j<evs.length && j<3;j++) evHtml+='<div class="ev">'+esc(evs[j].t)+'</div>';
+      html+='<td class="'+clases.join(' ')+'" data-dia="'+clave+'"><span class="num">'+num+'</span>'+evHtml+'</td>';
+    }
+  }
+  return html+'</tr>';
+}
+/* ---------- Calendario ---------- */
+var calAnio, calMes, diaSeleccionado;
+function pintarCalendario(){
+  document.getElementById('cal-titulo').innerHTML=MESES[calMes]+' '+calAnio;
+  document.getElementById('cal-grande').innerHTML=rejillaMes(calAnio,calMes,false);
+  var clave=claveFecha(diaSeleccionado);
+  document.getElementById('dia-sel-titulo').innerHTML=
+    DIAS[diaSeleccionado.getDay()]+' '+diaSeleccionado.getDate()+' de '+MESES[diaSeleccionado.getMonth()];
+  var evs=estado.eventos[clave]||[], html='', i;
+  if(!evs.length) html='<p style="opacity:.8;font-size:16px">Sin planes este día. Toca + para añadir uno.</p>';
+  for(i=0;i<evs.length;i++){
+    html+='<div style="display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center">'
+      +'<div class="paso" style="cursor:default"><span class="txt">'+esc(evs[i].t)+'</span></div>'
+      +'<button class="borrar" data-accion="del-evento" data-i="'+i+'">×</button></div>';
+  }
+  document.getElementById('dia-sel-eventos').innerHTML=html;
+}
+/* ---------- Tareas ---------- */
+var filtro='todos';
+function pintarTareas(){
+  var hoy=ahoraMadrid(), clave=claveFecha(hoy), rut=rutinaDeHoy();
+  var html='', num=0, i, j;
+  var personas=['alba','lucia'];
+  if(rut){
+    for(j=0;j<personas.length;j++){
+      var p=personas[j];
+      if(filtro!=='todos' && filtro!==p) continue;
+      var nombre=p==='alba'?'Alba':'Lucía';
+      for(i=0;i<rut.pasos.length;i++){
+        var hecho=!!estado.hechos[clave+'|'+p+'|'+i];
+        if(!hecho) num++;
+        html+='<button class="paso'+(hecho?' hecho':'')+'" data-accion="paso" data-p="'+p+'" data-i="'+i+'">'
+          +'<span class="moneda">1</span><span class="txt">'+esc(rut.pasos[i])
+          +'<span class="hora">'+nombre+' · Hoy</span></span>'
+          +'<span class="circulo">'+(hecho?'✓':'')+'</span></button>';
+      }
+    }
+  }
+  if(!html) html='<div class="vacio">Hoy no hay rutina<small>La rutina de Alba y Lucía es el miércoles y el jueves.</small></div>';
+  document.getElementById('para-hoy').innerHTML=html;
+  document.getElementById('para-hoy-num').innerHTML=num?num+' por hacer':'';
+  var pend='';
+  if(filtro==='todos' || filtro==='rafa'){
+    for(i=0;i<estado.rafa.length;i++){
+      pend+='<div style="display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center">'
+        +'<button class="paso'+(estado.rafa[i].d?' hecho':'')+'" data-accion="toggle-rafa" data-i="'+i+'">'
+        +'<span class="txt">'+esc(estado.rafa[i].t)+'</span>'
+        +'<span class="circulo">'+(estado.rafa[i].d?'✓':'')+'</span></button>'
+        +'<button class="borrar" data-accion="del-rafa" data-i="'+i+'">×</button></div>';
+    }
+  }
+  if(!pend) pend='<div class="vacio">No hay pendientes<small>Cosas sueltas de la familia. Toca + para añadir una.</small></div>';
+  document.getElementById('pendientes').innerHTML=pend;
+  var casa='';
+  for(i=0;i<TAREAS_CASA.length;i++){
+    casa+='<div class="casa"><span class="moneda">1</span><b>'+esc(TAREAS_CASA[i])+'</b>'
+      +'<div class="quien"><button class="btn-alba" data-accion="casa" data-p="alba" data-i="'+i+'">A</button>'
+      +'<button class="btn-lucia" data-accion="casa" data-p="lucia" data-i="'+i+'">L</button></div></div>';
+  }
+  document.getElementById('tareas-casa').innerHTML=casa;
+}
+/* ---------- Comidas ---------- */
+function pintarComidas(){
+  var hoy=ahoraMadrid(), tipos=['Desayuno','Almuerzo','Cena','Snacks'];
+  var html='<tr><th></th>', i, j;
+  for(j=0;j<tipos.length;j++) html+='<th>'+tipos[j]+'</th>';
+  html+='</tr>';
+  for(i=0;i<7;i++){
+    var d=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+i);
+    var clave=claveFecha(d);
+    html+='<tr><td class="dia'+(i===0?' hoy-dia':'')+'">'
+      +(i===0?'Hoy':DIAS_C[d.getDay()])+'<small>'+d.getDate()+' '+MESES_C[d.getMonth()]+'</small></td>';
+    for(j=0;j<tipos.length;j++){
+      var v=estado.comidas[clave+'|'+tipos[j]];
+      html+='<td data-accion="comida" data-clave="'+clave+'" data-tipo="'+tipos[j]+'">'
+        +(v?esc(v):'<span class="mas-celda">+</span>')+'</td>';
+    }
+    html+='</tr>';
+  }
+  document.getElementById('tabla-comidas').innerHTML=html;
+}
+/* ---------- Listas ---------- */
+var listaActiva='Compras';
+function pintarListas(){
+  var nombres=[], k;
+  for(k in estado.listas){ if(estado.listas.hasOwnProperty(k)) nombres.push(k); }
+  var html='', i;
+  for(i=0;i<nombres.length;i++){
+    var items=estado.listas[nombres[i]], quedan=0, j;
+    for(j=0;j<items.length;j++){ if(!items[j].d) quedan++; }
+    html+='<button class="item-lista'+(nombres[i]===listaActiva?' activa':'')+'" data-accion="ver-lista" data-lista="'+esc(nombres[i])+'">'
+      +'<span>'+esc(nombres[i])+'</span>'+(quedan?'<small>'+quedan+'</small>':'')+'</button>';
+  }
+  document.getElementById('menu-listas').innerHTML=html;
+  document.getElementById('lista-titulo').innerHTML=esc(listaActiva);
+  var items2=estado.listas[listaActiva]||[], det='';
+  if(!items2.length){
+    det='<div class="vacio" style="padding-top:120px">'
+      +(listaActiva==='Compras'?'Nada que comprar':'Lista vacía')
+      +'<small>Toca + para agregar a la lista.</small></div>';
+  }
+  for(i=0;i<items2.length;i++){
+    det+='<div style="display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center">'
+      +'<button class="paso'+(items2[i].d?' hecho':'')+'" data-accion="toggle-lista" data-lista="'+esc(listaActiva)+'" data-i="'+i+'">'
+      +'<span class="txt">'+esc(items2[i].t)+'</span>'
+      +'<span class="circulo">'+(items2[i].d?'✓':'')+'</span></button>'
+      +'<button class="borrar" data-accion="del-lista" data-lista="'+esc(listaActiva)+'" data-i="'+i+'">×</button></div>';
+  }
+  document.getElementById('lista-items').innerHTML=det;
+}
+/* ---------- Premios ---------- */
+function pintarPremios(){
+  var hoy=ahoraMadrid(), semana=claveSemana(hoy);
+  var html='', i, j;
+  for(i=0;i<PERSONAS.length;i++){
+    var p=PERSONAS[i];
+    var ganadas=estado.ganadasSemana[semana+'|'+p.id]||0;
+    html+='<div class="tarjeta-monedas '+p.id+'"><h3>'+p.nombre+'</h3>'
+      +'<div class="saldo">'+ganadas+'</div>'
+      +'<div class="rotulo">Monedas esta semana</div>'
+      +'<div class="pie">'+(ganadas?'¡Buen trabajo!':'Sin monedas esta semana')
+      +'<br><span class="para-gastar">'+(estado.monedas[p.id]||0)+' para gastar</span></div></div>';
+  }
+  html+='<div class="tienda"><h3><span>Tienda</span><button class="mas" data-accion="add-premio">+</button></h3>';
+  if(!estado.premios.length){
+    html+='<p style="opacity:.85;font-size:16px;line-height:1.5">Nada en la tienda aún. Toca + para agregar un premio y cuántas monedas cuesta.</p>';
+  }
+  for(i=0;i<estado.premios.length;i++){
+    var pr=estado.premios[i];
+    html+='<div class="premio"><span class="txt">'+esc(pr.t)+'</span>'
+      +'<span class="coste">'+pr.c+' monedas</span>';
+    var chicas=['alba','lucia'];
+    for(j=0;j<chicas.length;j++){
+      var puede=(estado.monedas[chicas[j]]||0)>=pr.c;
+      html+='<button class="canjear btn-'+chicas[j]+'" data-accion="canjear" data-p="'+chicas[j]+'" data-i="'+i+'"'
+        +(puede?'':' disabled')+'>'+(chicas[j]==='alba'?'A':'L')+'</button>';
+    }
+    html+='<button class="borrar" data-accion="del-premio" data-i="'+i+'">×</button></div>';
+  }
+  html+='</div>';
+  document.getElementById('premios-wrap').innerHTML=html;
+}
+/* ---------- Temporizadores ---------- */
+var temporizadores=[];
+function pintarTemporizadores(){
+  var ahora=new Date().getTime(), html='', i;
+  if(!temporizadores.length){
+    html='<p style="opacity:.75;font-size:16px">Toca un tiempo para empezar. Al terminar sonará un pitido.</p>';
+  }
+  for(i=0;i<temporizadores.length;i++){
+    var t=temporizadores[i], resta=Math.max(0,Math.round((t.fin-ahora)/1000));
+    var mm=Math.floor(resta/60), ss=resta%60;
+    var texto=(mm>=60?Math.floor(mm/60)+'h '+pad(mm%60)+'m':pad(mm)+':'+pad(ss));
+    html+='<div class="temp-activo'+(resta===0?' fin':'')+'"><div class="cuenta">'+texto+'</div>'
+      +'<div class="nombre">'+esc(t.nombre)+(resta===0?' · ¡Terminado!':'')+'</div>'
+      +'<button data-accion="temp-mas" data-i="'+i+'" data-min="1">+1m</button>'
+      +'<button data-accion="temp-mas" data-i="'+i+'" data-min="5">+5m</button>'
+      +'<button data-accion="temp-quitar" data-i="'+i+'">Quitar</button></div>';
+  }
+  document.getElementById('temp-activos').innerHTML=html;
+}
+function pitido(){
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) return;
+    var ctx=new AC(), veces=0;
+    function uno(){
+      var o=ctx.createOscillator(), g=ctx.createGain();
+      o.frequency.value=880; o.connect(g); g.connect(ctx.destination);
+      g.gain.value=0.25; o.start(); o.stop(ctx.currentTime+0.35);
+      veces++; if(veces<3) setTimeout(uno,450);
+    }
+    uno();
+  }catch(e){}
+}
+setInterval(function(){
+  var ahora=new Date().getTime(), cambio=false, i;
+  for(i=0;i<temporizadores.length;i++){
+    if(!temporizadores[i].avisado && temporizadores[i].fin<=ahora){
+      temporizadores[i].avisado=true; cambio=true;
+      pitido(); aviso('¡'+temporizadores[i].nombre+' terminado!');
+    }
+  }
+  if(document.getElementById('scr-temporizadores').className.indexOf('activa')>=0 || cambio){
+    pintarTemporizadores();
+  }
+},500);
+/* ---------- Reloj ---------- */
+var ultimoDia='';
+function pintarReloj(){
+  var d=ahoraMadrid();
+  var hora=pad(d.getHours())+':'+pad(d.getMinutes());
+  document.getElementById('reloj-hora').innerHTML=hora;
+  document.getElementById('barra-hora').innerHTML=hora;
+  var dia=DIAS[d.getDay()];
+  document.getElementById('reloj-dia').innerHTML=dia.charAt(0).toUpperCase()+dia.slice(1);
+  document.getElementById('reloj-fecha').innerHTML=d.getDate()+' de '+MESES[d.getMonth()];
+  document.getElementById('barra-fecha').innerHTML=dia.charAt(0).toUpperCase()+dia.slice(1)+' '+d.getDate()+' de '+MESES[d.getMonth()];
+  var clave=claveFecha(d);
+  if(clave!==ultimoDia){ ultimoDia=clave; pintarTodo(); }
+}
+/* ---------- Navegación y acciones ---------- */
+function pintarTodo(){
+  pintarInicio(); pintarCalendario(); pintarTareas();
+  pintarComidas(); pintarListas(); pintarPremios();
+}
+document.getElementById('nav').onclick=function(e){
+  var b=e.target;
+  while(b && !b.getAttribute('data-scr')) b=b.parentNode;
+  if(!b) return;
+  var scr=b.getAttribute('data-scr'), botones=this.getElementsByTagName('button'), i;
+  for(i=0;i<botones.length;i++) botones[i].className=(botones[i]===b?'activo':'');
+  var pantallas=document.getElementsByClassName('screen');
+  for(i=0;i<pantallas.length;i++){
+    pantallas[i].className='screen'+(pantallas[i].id==='scr-'+scr?' activa':'');
+  }
+  pintarTodo();
+};
+document.body.onclick=function(e){
+  var b=e.target;
+  while(b && !(b.getAttribute && b.getAttribute('data-accion'))) b=b.parentNode;
+  if(!b) return;
+  var accion=b.getAttribute('data-accion');
+  var i=parseInt(b.getAttribute('data-i'),10);
+  var p=b.getAttribute('data-p');
+  var lista=b.getAttribute('data-lista');
+  var hoy=ahoraMadrid(), claveHoy=claveFecha(hoy);
+  if(accion==='paso'){
+    var k=claveHoy+'|'+p+'|'+i;
+    if(estado.hechos[k]){ delete estado.hechos[k]; sumarMoneda(p,-1); }
+    else{ estado.hechos[k]=1; sumarMoneda(p,1); aviso('¡+1 moneda para '+(p==='alba'?'Alba':'Lucía')+'!'); }
+  }else if(accion==='casa'){
+    sumarMoneda(p,1);
+    aviso('¡+1 moneda para '+(p==='alba'?'Alba':'Lucía')+'!');
+  }else if(accion==='toggle-rafa'){
+    estado.rafa[i].d=estado.rafa[i].d?0:1;
+  }else if(accion==='del-rafa'){
+    estado.rafa.splice(i,1);
+  }else if(accion==='add-rafa'){
+    pedir('Añadir para Rafa','',false,function(t){ if(t){ estado.rafa.push({t:t,d:0}); guardar(); pintarTodo(); } });
+    return;
+  }else if(accion==='toggle-lista'){
+    estado.listas[lista][i].d=estado.listas[lista][i].d?0:1;
+  }else if(accion==='del-lista'){
+    estado.listas[lista].splice(i,1);
+  }else if(accion==='add-lista'){
+    pedir('Añadir a '+lista,'',false,function(t){
+      if(t){ estado.listas[lista].push({t:t,d:0}); guardar(); pintarTodo(); }
+    });
+    return;
+  }else if(accion==='ver-lista'){
+    listaActiva=lista;
+  }else if(accion==='del-evento'){
+    var claveSel=claveFecha(diaSeleccionado);
+    estado.eventos[claveSel].splice(i,1);
+  }else if(accion==='comida'){
+    var claveC=b.getAttribute('data-clave'), tipo=b.getAttribute('data-tipo');
+    pedir(tipo+' · '+claveC,estado.comidas[claveC+'|'+tipo]||'',false,function(t){
+      if(t) estado.comidas[claveC+'|'+tipo]=t; else delete estado.comidas[claveC+'|'+tipo];
+      guardar(); pintarTodo();
+    });
+    return;
+  }else if(accion==='add-premio'){
+    pedir('Nuevo premio (nombre y monedas)','',true,function(t,n){
+      if(t && n>0){ estado.premios.push({t:t,c:n}); guardar(); pintarTodo(); }
+      else if(t) aviso('Pon cuántas monedas cuesta');
+    });
+    return;
+  }else if(accion==='del-premio'){
+    estado.premios.splice(i,1);
+  }else if(accion==='canjear'){
+    var pr=estado.premios[i];
+    if((estado.monedas[p]||0)>=pr.c){
+      estado.monedas[p]-=pr.c;
+      aviso('¡'+(p==='alba'?'Alba':'Lucía')+' ha canjeado: '+pr.t+'!');
+    }
+  }else if(accion==='temp-mas'){
+    temporizadores[i].fin+=parseInt(b.getAttribute('data-min'),10)*60000;
+    temporizadores[i].avisado=false;
+    pintarTemporizadores(); return;
+  }else if(accion==='temp-quitar'){
+    temporizadores.splice(i,1);
+    pintarTemporizadores(); return;
+  }else{
+    return;
+  }
+  guardar(); pintarTodo();
+};
+document.getElementById('cal-grande').onclick=function(e){
+  var td=e.target;
+  while(td && !(td.getAttribute && td.getAttribute('data-dia'))) td=td.parentNode;
+  if(!td) return;
+  var partes=td.getAttribute('data-dia').split('-');
+  diaSeleccionado=new Date(+partes[0],+partes[1]-1,+partes[2]);
+  pintarCalendario();
+};
+document.getElementById('cal-antes').onclick=function(){
+  calMes--; if(calMes<0){ calMes=11; calAnio--; } pintarCalendario();
+};
+document.getElementById('cal-despues').onclick=function(){
+  calMes++; if(calMes>11){ calMes=0; calAnio++; } pintarCalendario();
+};
+document.getElementById('cal-hoy').onclick=function(){
+  var d=ahoraMadrid(); calAnio=d.getFullYear(); calMes=d.getMonth(); diaSeleccionado=d;
+  pintarCalendario();
+};
+document.getElementById('dia-sel-mas').onclick=function(){
+  pedir('Plan para el '+diaSeleccionado.getDate()+' de '+MESES[diaSeleccionado.getMonth()],'',false,function(t){
+    if(!t) return;
+    var clave=claveFecha(diaSeleccionado);
+    if(!estado.eventos[clave]) estado.eventos[clave]=[];
+    estado.eventos[clave].push({t:t});
+    guardar(); pintarTodo();
+  });
+};
+document.getElementById('pend-mas').onclick=function(){
+  pedir('Añadir pendiente de Rafa','',false,function(t){
+    if(t){ estado.rafa.push({t:t,d:0}); guardar(); pintarTodo(); }
+  });
+};
+document.getElementById('filtro-personas').onclick=function(e){
+  var b=e.target;
+  while(b && !(b.getAttribute && b.getAttribute('data-f'))) b=b.parentNode;
+  if(!b) return;
+  filtro=b.getAttribute('data-f');
+  var botones=this.getElementsByTagName('button'), i;
+  for(i=0;i<botones.length;i++){
+    var base=botones[i].className.replace(' activa','');
+    botones[i].className=base+(botones[i]===b?' activa':'');
+  }
+  pintarTareas();
+};
+document.getElementById('lista-mas').onclick=function(){
+  pedir('Añadir a '+listaActiva,'',false,function(t){
+    if(t){ estado.listas[listaActiva].push({t:t,d:0}); guardar(); pintarTodo(); }
+  });
+};
+document.getElementById('lista-nueva').onclick=function(){
+  pedir('Nombre de la lista nueva','',false,function(t){
+    if(t && !estado.listas[t]){ estado.listas[t]=[]; listaActiva=t; guardar(); pintarTodo(); }
+  });
+};
+var presetBtns=document.querySelectorAll('.temp-presets button, .temp-casa button');
+for(var pb=0;pb<presetBtns.length;pb++){
+  presetBtns[pb].onclick=function(){
+    var min=parseInt(this.getAttribute('data-min'),10);
+    var nombre=this.getAttribute('data-nombre')||('Temporizador '+min+'m');
+    temporizadores.push({nombre:nombre,fin:new Date().getTime()+min*60000,avisado:false});
+    pintarTemporizadores();
+    aviso(nombre+' en marcha');
+  };
+}
+document.getElementById('btn-ruleta').onclick=function(){
+  var opciones=[], i;
+  for(i=0;i<TAREAS_CASA.length;i++){
+    opciones.push('Alba · '+TAREAS_CASA[i]);
+    opciones.push('Lucía · '+TAREAS_CASA[i]);
+  }
+  var el=document.getElementById('ruleta-resultado'), vueltas=0;
+  var giro=setInterval(function(){
+    el.innerHTML=esc(opciones[Math.floor(Math.random()*opciones.length)]);
+    vueltas++;
+    if(vueltas>18){ clearInterval(giro); }
+  },90);
+};
+document.getElementById('btn-que-hago').onclick=function(){
+  var el=document.getElementById('ruleta-resultado');
+  var rut=rutinaDeHoy(), hoy=ahoraMadrid(), clave=claveFecha(hoy);
+  if(rut){
+    var personas=['alba','lucia'], i, j;
+    for(i=0;i<rut.pasos.length;i++){
+      for(j=0;j<personas.length;j++){
+        if(!estado.hechos[clave+'|'+personas[j]+'|'+i]){
+          el.innerHTML=esc((personas[j]==='alba'?'Alba':'Lucía')+': '+rut.pasos[i]);
+          return;
+        }
+      }
+    }
+    el.innerHTML='¡Rutina terminada! A descansar.';
+  }else{
+    el.innerHTML=esc(TAREAS_CASA[Math.floor(Math.random()*TAREAS_CASA.length)]);
+  }
+};
+/* ---------- Arranque ---------- */
+cargar();
+var hoyInicio=ahoraMadrid();
+calAnio=hoyInicio.getFullYear(); calMes=hoyInicio.getMonth(); diaSeleccionado=hoyInicio;
+ultimoDia=claveFecha(hoyInicio);
+pintarTodo();
+pintarTemporizadores();
+pintarReloj();
+setInterval(pintarReloj,1000);
+</script>
+</body>
+</html>
