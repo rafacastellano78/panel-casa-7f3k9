@@ -219,6 +219,35 @@ h1,h2,h3{margin:0}
   .temp-activo .cuenta{min-width:120px;font-size:36px}
   .temp-activo button{margin:6px 6px 0 0}
 }
+
+/* v2: Inicio fijo 1024x768, Alba y Lucía a la vez */
+@media (min-width:600px){
+  body{padding:6px 6px 68px 6px}
+  .inicio{height:calc(100vh - 74px);-webkit-flex-direction:row;flex-direction:row}
+  .zona-tarjetas{height:100%;min-width:0}
+  .tarjeta{width:49%;height:calc(50% - 8px);min-height:0;max-height:calc(50% - 8px)}
+  .tarjeta-cab{padding:5px 10px;-webkit-flex:none;flex:none}
+  .inicial{width:38px;height:38px;line-height:32px;font-size:19px;border-width:3px}
+  .tarjeta-cab h2{font-size:21px;margin-left:9px}
+  .mas{width:36px;height:36px;font-size:27px;min-height:36px}
+  .lista-pasos{padding:1px 10px;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
+  .rutina-titulo{font-size:11px;padding:5px 0 0}
+  .paso{padding:3px 0;font-size:15px;min-height:34px}
+  .maleta .paso{font-size:15px}
+  .circulo{width:26px;height:26px;line-height:21px;font-size:14px}
+  .completado{margin:4px 8px 6px;padding:5px 10px;font-size:14px;-webkit-flex:none;flex:none}
+  .completado b{width:22px;height:22px;line-height:22px}
+  .vacio{padding:8px;font-size:15px}
+  .resumen-rutina{font-size:12px;opacity:.85;padding:4px 0 2px}
+  .rail{width:270px;height:100%;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;margin:0 0 0 8px}
+  .reloj{padding:8px 12px}.reloj .hora-grande{font-size:34px}
+  .reloj .fecha b{font-size:19px}.reloj .fecha span{font-size:14px}
+  .panel{padding:7px 12px;margin-top:6px;overflow:hidden}
+  .panel h3{font-size:16px}.panel p{margin-top:3px;font-size:13px;line-height:1.25}
+  .mini-cal{margin-top:1px}.mini-cal th{font-size:10px;padding:1px 0}
+  .mini-cal td{font-size:12px;padding:1px 0}
+  .marca{display:block;font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -354,7 +383,7 @@ h1,h2,h3{margin:0}
     <button data-scr="premios"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a6 6 0 110-12 6 6 0 010 12zm-4 1l-2 6 6-3 6 3-2-6a8 8 0 01-8 0z"/></svg>Premios</button>
     <button data-scr="temporizadores"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a8 8 0 110-16 8 8 0 010 16zm1-15h-2v7l5 3 1-2-4-2V7zM9 2h6v2H9z"/></svg>Tempor.</button>
   </div>
-  <div class="marca">Panel familiar</div>
+  <div class="marca">Panel familiar v2</div>
 </nav>
 
 <div class="velo" id="velo">
@@ -506,8 +535,7 @@ function tarjetaPersona(p){
       cuerpo+='<div class="resumen-rutina">✓ '+completados+' hechos'
         +(quedan>mostrados?' · y '+(quedan-mostrados)+' más después':'')+'</div></div>';
     }else{
-      html+='</div><div class="lista-pasos">'
-        +'<div class="vacio" style="padding:14px 10px 4px">Hoy no hay rutina<small>La rutina es el miércoles y el jueves.</small></div>';
+      html+='</div><div class="lista-pasos">';
       var diaHoy=hoy.getDay();
       var proxima=(diaHoy===3)?4:3;
       cuerpo+='<div class="rutina-titulo">Próxima · '+RUTINAS[proxima].nombre+'</div>';
